@@ -49,7 +49,7 @@
     _updateReady = function(worker) {
       window.appUpdating = true;   // notify.js waits: the page reloads in a moment
       Snackbar.show({
-        text: 'Програму оновлено — завантажуємо…',
+        text: '<span class="update-ring"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="8"/><circle class="fg" cx="10" cy="10" r="8"/></svg></span>' + 'Програму оновлено — завантажуємо…',   // ring: empties in 2 s, until the reload below
         pos: 'bottom-center',
         showAction: false,
         duration: 10000
