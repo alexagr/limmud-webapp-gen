@@ -150,15 +150,17 @@
     he: ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'],
     en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   };
-  function nowMessage(l, kind, value) {   // kind: running / next (value = time), start / ended (value = date)
+  // kind: running / next (value = time), start (value = date, time = first session), ended (value = date)
+  function nowMessage(l, kind, value, time) {
     if (kind === 'start' || kind === 'ended') {
       var p = /(\d{4})-(\d{2})-(\d{2})/.exec(value || '');
       var d = p ? parseInt(p[3], 10) + ' ' + MONTHS[l][parseInt(p[2], 10) - 1] : '';
+      var at = time ? {ru: ' в ', uk: ' о ', he: ' בשעה ', en: ' at '}[l] + time : '';
       return {
-        ru: {start: 'Фестиваль начнётся ' + d, ended: 'Фестиваль завершился ' + d},
-        uk: {start: 'Фестиваль почнеться ' + d, ended: 'Фестиваль завершився ' + d},
-        he: {start: 'הפסטיבל יתחיל ב-' + d, ended: 'הפסטיבל הסתיים ב-' + d},
-        en: {start: 'The festival starts on ' + d, ended: 'The festival ended on ' + d}
+        ru: {start: 'Фестиваль начнётся ' + d + at, ended: 'Фестиваль завершился ' + d},
+        uk: {start: 'Фестиваль почнеться ' + d + at, ended: 'Фестиваль завершився ' + d},
+        he: {start: 'הפסטיבל יתחיל ב-' + d + at, ended: 'הפסטיבל הסתיים ב-' + d},
+        en: {start: 'The festival starts on ' + d + at, ended: 'The festival ended on ' + d}
       }[l][kind];
     }
     return {
@@ -213,7 +215,11 @@
       // not during a festival day's programme: before the festival / after it / at night between two days
       var today = now.minutes < 5 * 60 ? previousDate(now.date) : now.date;   // the night belongs to the day before
       var first = days[0].getAttribute('data-date'), lastDate = days[days.length - 1].getAttribute('data-date');
-      if (today < first) { snack(nowMessage(lang(), 'start', first)); return; }
+      if (today < first) {
+        var f0 = locate(days[0], 0);
+        snack(nowMessage(lang(), 'start', first, f0 ? hhmm(f0.start) : ''));
+        return;
+      }
       for (var j = 0; j < days.length && !at; j++) {
         if (days[j].getAttribute('data-date') > today) at = locate(days[j], 0);   // the next day's first session
       }
