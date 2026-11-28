@@ -1,7 +1,7 @@
 /*
  * Top search (Программа, Сетка, Презентеры): besides hiding what doesn't match (the page's own filter),
  * highlight the matching text in what stays visible. Case-insensitive, «е» also finds «ё».
- * A box with data-find (Программа, Сетка) does not hide anything (Сетка only dims, calendar_extras.js): it highlights and jumps from match to match
+ * A box with data-find (Программа, Сетка, Презентеры) does not hide anything (Сетка only dims, calendar_extras.js): it highlights and jumps from match to match
  * like the bottom-left search - counter "2/5" and a "next" button at the end of the box, Enter = next.
  */
 (function () {
@@ -92,7 +92,7 @@
     hits = [];
     for (var i = 0; i < marks.length; i++) {
       if (!marks[i].offsetParent) continue;   // other day / not in My Limmud
-      var card = marks[i].closest('.event, .calendar-view .session') || marks[i];
+      var card = marks[i].closest('.event, .calendar-view .session, .speaker-inline') || marks[i];
       if (!hits.length || hits[hits.length - 1].card !== card) hits.push({card: card, mark: marks[i]});
     }
     var changed = q !== lastQ;

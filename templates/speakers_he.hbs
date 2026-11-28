@@ -47,7 +47,7 @@
   <div class="search-row container search-sticky">
     <div class="search">
       <span class="filter search-filter search-filter-speakers">
-        <input class="search-filter-input" type="text" placeholder="חיפוש">
+        <input class="search-filter-input" type="text" data-find="1" enterkeyhint="search" placeholder="חיפוש">
       </span>
     </div>
   </div>
@@ -136,7 +136,7 @@
         let filterVal = '';
         $('.search-filter-input').each(function() {
           if($(this).is(':visible')) {
-            filterVal = $(this).val();
+            filterVal = $(this).is('[data-find]') ? '' : $(this).val();   // find mode: nothing is hidden
           }
         });
         $('.speaker-inline').each(function() {
