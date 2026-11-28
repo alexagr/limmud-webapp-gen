@@ -1,14 +1,14 @@
 /*
  * Installed app (PWA): reopen on the page the user was last on.
  * The phone always starts the app at index.html (manifest start_url). If the user was on another page
- * (Программа, Сетка, Презентеры, map...) less than 12 hours ago, we go straight back to that page.
+ * (Программа, Сетка, Презентеры, map...) less than 24 hours ago, we go straight back to that page.
  * Only the page is remembered - not the day tab, scroll position or filters.
  * START is remembered like any other page, so leaving the app on START reopens START.
  * Not in a normal browser tab, and not when START was opened from inside the app (menu «НАЧАЛО»).
  */
 (function () {
   var KEY = 'webapp-last-page';
-  var MAX_AGE = 12 * 60 * 60 * 1000;
+  var MAX_AGE = 24 * 60 * 60 * 1000;
 
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
