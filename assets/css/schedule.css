@@ -2990,10 +2990,10 @@ body.reg-dialog-open {
   color: inherit;
 }
 
-/* pop-up messages at the bottom (snackbar.js: clock button, "programme updated"): dark purple, text centred */
+/* pop-up messages at the bottom (snackbar.js: clock button, "programme updated"): top-bar colour, text centred */
 body .snackbar-container {   /* "body": snackbar.min.css is loaded after this file */
   justify-content: center;
-  background-color: #2e2a6b !important;   /* snackbar.js sets its own colour on the element */
+  background-color: var(--navbar-color, #2e2a6b) !important;   /* same as the top bar (theme); snackbar.js sets its own colour on the element */
 }
 body .snackbar-container p {
   flex: 1 1 auto;
