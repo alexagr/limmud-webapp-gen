@@ -91,6 +91,28 @@
     return null;
   }
 
+  // "imaginary" time axis for the running group: from its own time (pill right under it = group start)
+  // down to the next group's time, but no longer than 2/3 of the screen; the pill moves along it in proportion
+  // (time: group start -> next group's start, or the group's end when it is the day's last)
+  function slide(pill, at) {
+    var group = at.group;
+    var label = pill.parentNode, h4 = label.querySelector('h4');
+    var base = h4 ? h4.getBoundingClientRect().bottom - label.getBoundingClientRect().top + 2 : 0;   // the pill is absolutely placed (CSS): right edge fixed
+    pill.style.top = base + 'px';
+    var start = groupMinutes(group);
+    var next = group.nextElementSibling;
+    while (next && !(next.classList.contains('time-filter') && groupMinutes(next) !== null)) next = next.nextElementSibling;
+    var stop = next ? groupMinutes(next) : groupEnd(group, start);
+    if (start === null || stop === null || stop <= start || !group.offsetParent) return;
+    var frac = Math.min(1, Math.max(0, (at.mins - start) / (stop - start)));
+    var pillTop = pill.getBoundingClientRect().top;
+    var limit = next && next.offsetParent ? next.getBoundingClientRect().top - pill.offsetHeight - 4
+                                          : group.getBoundingClientRect().bottom - pill.offsetHeight;
+    var span = Math.min(limit - pillTop, window.innerHeight * 2 / 3);
+    if (span <= 0) return;
+    pill.style.top = Math.round(base + frac * span) + 'px';
+  }
+
   // the marker: drawn only when it is really a festival day now
   function place() {
     var now = israelNow();
@@ -105,16 +127,22 @@
     if (at.running) {
       current.classList.add('is-now');
       if (label) label.appendChild(pill);
+      slide(pill, at);
     } else {
       // break between groups: the time goes above the next group's time, nothing is marked as running
       pill.className += ' is-between';
-      if (label) label.insertBefore(pill, label.firstChild);
+      if (label) {
+        label.insertBefore(pill, label.firstChild);
+        var h4 = label.querySelector('h4');   // absolutely placed (CSS): just above the next group's time
+        if (h4) pill.style.top = Math.round(h4.getBoundingClientRect().top - label.getBoundingClientRect().top - pill.offsetHeight - 4) + 'px';
+      }
     }
     currentPill = pill;
   }
 
   place();
   setInterval(place, 30 * 1000);
+  window.addEventListener('resize', function () { if (currentPill && current && current.classList.contains('is-now')) slide(currentPill, locate(israelNow())); });
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('.date-button')) setTimeout(place, 0);
   });

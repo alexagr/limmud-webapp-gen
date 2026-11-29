@@ -2065,6 +2065,21 @@ body.session-modal-open {
   font-weight: bold;
 }
 
+/* "now" pill (running group and break): right edge at a fixed place just before the vertical line, a wider pill grows to the left
+   (into the page gutter); programme_now.js sets its top along the group's time axis */
+.time-filter .eventtime {
+  position: relative;
+}
+.eventtime .now-pill {
+  position: absolute;
+  right: 4px;   /* 4px before the vertical line (left border of .tracks, at this column's edge) */
+  margin: 0;
+}
+[dir="rtl"] .eventtime .now-pill {
+  right: auto;
+  left: 4px;
+}
+
 .now-pill.is-between {
   display: table;          /* own line, above the next group's time */
   margin: 0 0 4px;
