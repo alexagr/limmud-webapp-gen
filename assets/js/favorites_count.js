@@ -11,7 +11,13 @@
     var n = 0;
     try {
       var f = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-      for (var k in f) if (f[k] == 1) n++;
+      // only sessions that are on this page (a ★ of a session later removed from the programme can't be unmarked)
+      var known = document.querySelector('[id^="bookmark-"], .session[id^="session-"]');
+      for (var k in f) {
+        if (f[k] != 1) continue;
+        if (known && !document.getElementById('bookmark-' + k) && !document.getElementById('session-' + k)) continue;
+        n++;
+      }
     } catch (e) {}
     return n;
   }
