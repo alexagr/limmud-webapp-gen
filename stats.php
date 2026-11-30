@@ -210,7 +210,7 @@ function h($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
     <?php foreach ($active as $label => $n): ?>
       <div class="tile"><div class="tile-num"><?php echo $n ?></div><div class="tile-label">active devices, <?php echo h($label) ?></div></div>
     <?php endforeach; ?>
-    <div class="tile" title="Devices that share ★ through «Мой Лимуд» на всех устройствах, in <?php echo $syncLinks ?> group(s)"><div class="tile-num"><?php echo $syncDevices ?></div><div class="tile-label">linked devices (<?php echo $syncLinks ?> <?php echo $syncLinks === 1 ? 'group' : 'groups' ?>)</div></div>
+    <div class="tile" title="Devices that share ★ through «Мой Лимуд» на всех устройствах, in <?php echo $syncLinks ?> group(s)"><div class="tile-num"><?php echo $syncLinks ?></div><div class="tile-label">device links (<?php echo $syncDevices ?> devices)</div></div>
   </div>
   <div class="charts">
     <?php foreach ($profile as $k => $vals): $top = max(1, $vals ? max($vals) : 1); ?>
