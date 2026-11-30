@@ -257,6 +257,8 @@
     </div>
   </div>
 
+  <div id="sync-box" style="display:none"></div>
+
   {{> footer_he}}
 
   <a class="scroll" href="#" id="down-button" data-scroll-direction="0">
@@ -316,6 +318,17 @@
         }
       }
       initPage();
+
+      // stars changed by a linked device (assets/js/sync.js): redraw them, and the «Мой Лимуд» list
+      window.addEventListener('storage', function (e) {
+        if (e.key !== "{{event.name}}") return;
+        var t = {};
+        try { t = JSON.parse(localStorage["{{event.name}}"] || '{}') || {}; } catch (err) {}
+        $('.bookmark').each(function () {
+          $(this).css('color', t[Number(this.id.substring(9))] == 1 ? 'rgb(255, 255, 0)' : '');
+        });
+        display();
+      });
 
       function display() {
         let temp = JSON.parse(localStorage["{{event.name}}"]);
