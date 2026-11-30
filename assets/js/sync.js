@@ -15,12 +15,28 @@
 
   var LINK_KEY = 'sync-link:' + KEY;   // id of the link this device belongs to
   var BASE_KEY = 'sync-base:' + KEY;   // {session id: 1} - the starred list as the server last sent it
+  var COUNT_KEY = 'sync-count:' + KEY; // how many devices are in the link (the server says)
+  var DEV_KEY = 'sync-device';         // random id of this device, only for counting a link's devices
   var URL = '../sync.php';
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function readJSON(k) { try { return JSON.parse(get(k) || '{}') || {}; } catch (e) { return {}; } }
+  var devId = '';   // kept here too: if storage cannot save it, it still stays the same while the page is open
+  function deviceId() {
+    if (devId) return devId;
+    var id = get(DEV_KEY);
+    if (!id || !/^[a-z0-9]{20}$/.test(id)) {
+      id = '';
+      var chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      var rnd = (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint8Array(20)) : null;
+      for (var i = 0; i < 20; i++) id += chars[(rnd ? rnd[i] : Math.floor(Math.random() * 256)) % chars.length];
+      set(DEV_KEY, id);
+    }
+    return (devId = id);
+  }
+  function forget() { del(LINK_KEY); del(BASE_KEY); del(COUNT_KEY); }
   function starredSet(fav) { var r = {}; for (var id in fav) if (fav[id] == 1) r[id] = 1; return r; }
 
   // what this device changed since the server's list: {id: 1 / 0}
@@ -37,13 +53,20 @@
   var busy = false, again = false;
   function exchange(body, full) {
     var sent = starredSet(readJSON(KEY));
+    var linkSent = get(LINK_KEY) || '';
     body.app = APP;
+    body.device = deviceId();
     body.changes = changes(full);
     return fetch(URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
       .then(function (r) { return r.json(); })
       .then(function (r) {
+        // the device left (or switched) the link while this was on its way: the answer is not ours any more
+        if (r && r.ok && r.stars && body.act === 'sync' && get(LINK_KEY) !== linkSent) return r;
         if (r && r.ok && r.stars) {
           if (r.link) set(LINK_KEY, r.link);
+          var before = get(COUNT_KEY);
+          if (r.devices) set(COUNT_KEY, String(r.devices));
+          if (before !== get(COUNT_KEY)) setTimeout(redraw, 0);
           var now = starredSet(readJSON(KEY)), base = {}, fav = {}, id;
           for (id in r.stars) if (r.stars[id][0] === 1) base[id] = fav[id] = 1;
           var all = {};
@@ -69,7 +92,8 @@
     if (busy) { again = true; return; }
     busy = true;
     exchange({act: 'sync', link: link}).then(function (r) {
-      if (r && !r.ok && r.error === 'link') { del(LINK_KEY); del(BASE_KEY); redraw(); }   // the link is gone on the server
+      // the link is gone on the server (the other devices left): this device keeps its stars, not linked any more
+      if (r && !r.ok && r.error === 'link' && get(LINK_KEY) === link) { forget(); redraw(); }
     }).catch(function () {}).then(function () {
       busy = false;
       if (again) { again = false; sync(); }
@@ -87,49 +111,53 @@
   // ---------- panel at the bottom of «Мой Лимуд» (Программа) ----------
   var mine = document.getElementById('starred');
   var box = document.getElementById('sync-box');   // placeholder in the template, before the footer
-  var redraw = function () {};
+  var redraw = function () {};   // the panel, if this page has it
   if (!mine || !box) return;
-  redraw = function () { render(); };
+  redraw = function () {
+    if (!get(LINK_KEY) && (state === 'show' || state === 'expired')) { stop(); state = 'idle'; }   // its link is gone
+    if (state === 'idle') note = '';
+    render();
+  };   // link changed elsewhere: drop an old message
 
   var page = location.pathname.split('/').pop() || '';
   var m = page.match(/_(he|en|ukr)\.html$/);
   var L = m ? (m[1] === 'ukr' ? 'uk' : m[1]) : 'ru';
   var T = {
-    ru: {title: 'Ваши звёздочки на других устройствах',
+    ru: {title: '«Мой Лимуд» на всех устройствах',
          intro: 'Свяжите телефон и компьютер (или два телефона) — отмеченные сессии будут видны на всех устройствах.',
          show: 'Показать код', enter: 'Ввести код',
          codeHint: 'Введите этот код на другом устройстве: «Мой Лимуд» → «Ввести код»',
          left: 'Код действует ещё', expired: 'Время вышло — покажите новый код.',
          enterHint: 'Код из 6 цифр с другого устройства:', link: 'Связать', cancel: 'Отмена',
          bad: 'Неверный или просроченный код', busy: 'Слишком много попыток — попробуйте через час', net: 'Нет связи с сервером',
-         linked: 'Устройство связано — звёздочки общие', more: 'Связать ещё одно', unlink: 'Отвязать',
+         linked: 'Связано устройств: %n', more: 'Связать ещё одно', unlink: 'Отвязать',
          done: 'Готово! Устройства связаны.'},
-    uk: {title: 'Ваші зірочки на інших пристроях',
+    uk: {title: '«Мій Лімуд» на всіх пристроях',
          intro: 'Зв’яжіть телефон і комп’ютер (або два телефони) — позначені сесії будуть видні на всіх пристроях.',
          show: 'Показати код', enter: 'Ввести код',
          codeHint: 'Введіть цей код на іншому пристрої: «Мій Лімуд» → «Ввести код»',
          left: 'Код діє ще', expired: 'Час вийшов — покажіть новий код.',
          enterHint: 'Код із 6 цифр з іншого пристрою:', link: 'Зв’язати', cancel: 'Скасувати',
          bad: 'Невірний або прострочений код', busy: 'Забагато спроб — спробуйте за годину', net: 'Немає зв’язку з сервером',
-         linked: 'Пристрій зв’язано — зірочки спільні', more: 'Зв’язати ще один', unlink: 'Від’єднати',
+         linked: 'Зв’язано пристроїв: %n', more: 'Зв’язати ще один', unlink: 'Від’єднати',
          done: 'Готово! Пристрої зв’язано.'},
-    he: {title: 'הכוכבים שלך במכשירים אחרים',
+    he: {title: '״הלימוד שלי״ בכל המכשירים',
          intro: 'קשרו את הטלפון והמחשב (או שני טלפונים) — ההרצאות המסומנות יופיעו בכל המכשירים.',
          show: 'הצגת קוד', enter: 'הזנת קוד',
          codeHint: 'הזינו את הקוד הזה במכשיר השני: ״הלימוד שלי״ ← ״הזנת קוד״',
          left: 'הקוד בתוקף עוד', expired: 'הזמן עבר — הציגו קוד חדש.',
          enterHint: 'קוד בן 6 ספרות מהמכשיר השני:', link: 'קישור', cancel: 'ביטול',
          bad: 'קוד שגוי או שפג תוקפו', busy: 'יותר מדי ניסיונות — נסו שוב בעוד שעה', net: 'אין חיבור לשרת',
-         linked: 'המכשיר מקושר — הכוכבים משותפים', more: 'קישור מכשיר נוסף', unlink: 'ניתוק',
+         linked: 'מכשירים מקושרים: %n', more: 'קישור מכשיר נוסף', unlink: 'ניתוק',
          done: 'מעולה! המכשירים מקושרים.'},
-    en: {title: 'Your stars on other devices',
+    en: {title: '“My Limmud” on all your devices',
          intro: 'Link your phone and computer (or two phones) — the sessions you mark show up on all your devices.',
          show: 'Show code', enter: 'Enter code',
          codeHint: 'Enter this code on the other device: “My Limmud” → “Enter code”',
          left: 'Code valid for', expired: 'Time is up — show a new code.',
          enterHint: '6-digit code from the other device:', link: 'Link', cancel: 'Cancel',
          bad: 'Wrong or expired code', busy: 'Too many attempts — try again in an hour', net: 'No connection to the server',
-         linked: 'This device is linked — stars are shared', more: 'Link another one', unlink: 'Unlink',
+         linked: 'Linked devices: %n', more: 'Link another one', unlink: 'Unlink',
          done: 'Done! The devices are linked.'}
   }[L];
 
@@ -141,12 +169,12 @@
     var typed = box.querySelector('.sync-input');
     typed = typed ? typed.value : '';
     box.style.display = mine.classList.contains('is-active') ? '' : 'none';
-    var linked = !!get(LINK_KEY);
+    var linked = !!get(LINK_KEY) && Number(get(COUNT_KEY)) >= 2;   // a link nobody joined yet is not shown
     var h = '<div class="sync-title"><i class="fa fa-link" aria-hidden="true"></i> ' + esc(T.title) + '</div>';
     if (state === 'idle') {
       h += note ? '<p class="sync-ok"><i class="fa fa-check" aria-hidden="true"></i> ' + esc(note) + '</p>' : '';
       if (linked) {
-        h += (note ? '' : '<p class="sync-ok"><i class="fa fa-check" aria-hidden="true"></i> ' + esc(T.linked) + '</p>') +
+        h += (note ? '' : '<p class="sync-ok"><i class="fa fa-check" aria-hidden="true"></i> ' + esc(T.linked.replace('%n', get(COUNT_KEY))) + '</p>') +
              '<div class="sync-buttons"><button type="button" class="btn sync-btn" data-act="show">' + esc(T.more) + '</button>' +
              '<button type="button" class="btn sync-btn sync-plain" data-act="unlink">' + esc(T.unlink) + '</button></div>';
       } else {
@@ -218,7 +246,7 @@
     var c = (input ? input.value : '').replace(/\D/g, '');
     if (c.length !== 6) { note = T.bad; render(); return; }
     pending = true;
-    exchange({act: 'join', code: c}, true).then(function (r) {
+    exchange({act: 'join', code: c, prev: get(LINK_KEY) || ''}, true).then(function (r) {
       if (r && r.ok) {
         state = 'idle'; note = T.done; render();
       } else {
@@ -237,7 +265,14 @@
     else if (act === 'enter') { state = 'enter'; note = ''; render(); var i = box.querySelector('.sync-input'); if (i) i.focus(); }
     else if (act === 'join') join();
     else if (act === 'cancel') { stop(); state = 'idle'; note = ''; render(); }
-    else if (act === 'unlink') { del(LINK_KEY); del(BASE_KEY); note = ''; render(); }
+    else if (act === 'unlink') {
+      var link = get(LINK_KEY);
+      if (link) {   // tell the server (the others see it on their next sync); offline: we leave locally anyway
+        fetch(URL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({app: APP, act: 'leave', link: link, device: deviceId()}), keepalive: true}).catch(function () {});
+      }
+      forget(); note = ''; render();
+    }
   });
   box.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.classList.contains('sync-input')) join();
