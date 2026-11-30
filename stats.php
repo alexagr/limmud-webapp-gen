@@ -25,6 +25,23 @@ if (file_exists($sessionsFile)) {
     }
 }
 
+// linked devices (sync.php): links that have at least 2 devices, and the devices in them
+$syncLinks = 0;
+$syncDevices = 0;
+$syncFile = 'data/' . $app . '/sync.json';
+if (file_exists($syncFile)) {
+    $sync = json_decode(file_get_contents($syncFile), true);
+    if (is_array($sync) && isset($sync['links']) && is_array($sync['links'])) {
+        foreach ($sync['links'] as $l) {
+            $n = isset($l['d']) && is_array($l['d']) ? count($l['d']) : 0;
+            if ($n >= 2) {
+                $syncLinks++;
+                $syncDevices += $n;
+            }
+        }
+    }
+}
+
 $counts = array();
 $withStars = 0;
 // device profiles (sent since Nov 2026; older reports have none until the device reports again)
@@ -193,6 +210,7 @@ function h($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
     <?php foreach ($active as $label => $n): ?>
       <div class="tile"><div class="tile-num"><?php echo $n ?></div><div class="tile-label">active devices, <?php echo h($label) ?></div></div>
     <?php endforeach; ?>
+    <div class="tile" title="Devices that share ★ through «Мой Лимуд» на всех устройствах, in <?php echo $syncLinks ?> group(s)"><div class="tile-num"><?php echo $syncDevices ?></div><div class="tile-label">linked devices (<?php echo $syncLinks ?> <?php echo $syncLinks === 1 ? 'group' : 'groups' ?>)</div></div>
   </div>
   <div class="charts">
     <?php foreach ($profile as $k => $vals): $top = max(1, $vals ? max($vals) : 1); ?>
