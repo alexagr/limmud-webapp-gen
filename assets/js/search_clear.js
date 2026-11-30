@@ -34,7 +34,14 @@
     input.addEventListener('input', update);
     input.addEventListener('keyup', update);
     input.addEventListener('change', update);
-        btn.addEventListener('click', function () {
+    // Esc (desktop) = the × button
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      e.preventDefault();
+      if (input.value !== '') btn.click();
+      else input.blur();
+    });
+    btn.addEventListener('click', function () {
       var anchor = topCard();
       input.value = '';
       ['input', 'keyup', 'change'].forEach(function (t) {
