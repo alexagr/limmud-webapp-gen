@@ -376,12 +376,15 @@
     });
   }
 
+  var mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
   // tap on a session (but not on its ★) opens the card instead of jumping to the programme
   view.addEventListener('click', function (e) {
     if (e.target.closest('.grid-fav')) return;
     var s = e.target.closest('.session[id^="session-"]');
     if (!s) return;
     e.preventDefault();
+    // with a mouse the card is for dragging the grid - only its title opens it (phones: the whole card)
+    if (mouse.matches && !e.target.closest('a.find-target')) return;
     open(s);
   });
 

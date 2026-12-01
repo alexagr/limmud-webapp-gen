@@ -270,15 +270,20 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
         const elems = document.getElementsByClassName('rooms');
+        var dragged = false;
+        // releasing the mouse after dragging the grid must not open the session under it
+        window.addEventListener('click', function (e) {
+            if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); }
+        }, true);
         var elemsData = [];
 
         for (var i = 0; i < elems.length; i++) {
             elems[i].style.cursor = 'grab';
+            elems[i].addEventListener('dragstart', function (e) { e.preventDefault(); });   // a title link is not dragged away as a link
 
             const mouseDownHandler = function (i, e) {
-                if (e.srcElement && e.srcElement.nodeName == 'A') {
-                    return;
-                }
+                if (e.button !== 0) return;
+                dragged = false;
 
                 elemsData[i].left = elems[i].scrollLeft;
                 elemsData[i].x = e.clientX;
@@ -292,6 +297,7 @@
 
             const mouseMoveHandler = function (i, e) {
                 const dx = e.clientX - elemsData[i].x;
+                if (Math.abs(dx) > 5) dragged = true;   // a drag, not a click
                 elems[i].scrollLeft = elemsData[i].left - dx;
             };
 

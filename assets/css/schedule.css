@@ -3150,3 +3150,9 @@ body .snackbar-container p {
 .sync-err {
   color: #ff9b7a;
 }
+
+/* Сетка with a mouse: the title opens the description (pointer), the rest of the card drags the grid (hand);
+   the title does not change colour on hover */
+.calendar .session a.find-target { cursor: pointer; }
+.calendar .session a.find-target:hover,
+.calendar .session a.find-target:focus { color: var(--link-color); text-decoration: none; }
