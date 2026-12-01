@@ -1375,8 +1375,8 @@ a.findbutton:visited
   border-radius: 5px;
 }
 
-/* Сетка with a mouse: the title opens the description (pointer), the rest of the card drags the grid (hand);
+/* Сетка: a click on a card opens its description (pointer), the empty grid shows the hand; dragging anywhere moves the grid;
    the title does not change colour on hover */
-.calendar .session a.find-target { cursor: pointer; }
+.calendar .session, .calendar .session a.find-target { cursor: pointer; }
 .calendar .session a.find-target:hover,
 .calendar .session a.find-target:focus { color: var(--link-color); text-decoration: none; }
