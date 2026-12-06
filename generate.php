@@ -1088,7 +1088,8 @@ function foldByTime($sessions, $speakers, $tracks, $config, $lang) {
             'speakers_list' => $speakersList,
             'many_speakers_list' => $manySpeakersList,
             'duration_ru' => $duration['ru'],
-            'is_meal' => ($session['track']['name'] == 'еда'),   // meals: start - end time on the card ("9:00 - 11:30")
+            // meals and «Ярмарка…»: start - end time on the card ("9:00 - 11:30")
+            'is_meal' => ($session['track']['name'] == 'еда' || mb_stripos($session['title'], 'ярмарка') !== false),
             'reg_seats' => $reg_label['ru'] !== '',
             'reg_live_ru' => $live_label['ru'], 'reg_live_ukr' => $live_label['ukr'], 'reg_live_en' => $live_label['en'], 'reg_live_he' => $live_label['he'],
             'reg_ru' => $reg_label['ru'], 'reg_ukr' => $reg_label['ukr'], 'reg_en' => $reg_label['en'], 'reg_he' => $reg_label['he'],
