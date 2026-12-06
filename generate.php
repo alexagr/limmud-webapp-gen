@@ -1288,10 +1288,8 @@ function foldByRooms($sessions, $speakers, $locations, $tracks, $config, $lang) 
         $venue2 = $session['location']['name2'];
 
         $venue_id = $session['location']['id'];
-        $venue_sort = strval($venue_id);
-        if ($venue_id < 10) {
-            $venue_sort = '0' . $venue_sort;
-        }
+        // a negative order (Locations sheet, e.g. -1): first in Программа, but the last column in Сетка
+        $venue_sort = sprintf('%05d', $venue_id < 0 ? 90000 - $venue_id : $venue_id);
         if (intval(date('H', $timestamp)) < 3) {
             $sortKey = $venue_sort . ':1:' . $time;
         } else {
