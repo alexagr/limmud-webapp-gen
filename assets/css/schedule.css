@@ -3156,3 +3156,16 @@ body .snackbar-container p {
 .calendar .session, .calendar .session a.find-target { cursor: pointer; }
 .calendar .session a.find-target:hover,
 .calendar .session a.find-target:focus { color: var(--link-color); text-decoration: none; }
+
+/* «Сохранить «Мой Лимуд»» on phones: the picture full-screen with a share / save button */
+body.export-open { overflow: hidden; }
+.export-view { position: fixed; inset: 0; z-index: 3000; background: rgba(10, 6, 30, .94); display: flex; flex-direction: column; }
+.export-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 52px 16px 12px; text-align: center; }
+.export-scroll img { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,.5);
+  -webkit-touch-callout: default; user-select: auto; }
+.export-close { position: absolute; top: 8px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.15); color: #fff; font-size: 28px; line-height: 40px; padding: 0; }
+.export-bar { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); text-align: center; }
+.export-share { width: 100%; max-width: 420px; border: 0; border-radius: 24px; padding: 12px 16px; font-size: 16px; font-weight: 700;
+  color: #fff; background: var(--brand-gradient, #1556F0); }
+.export-hint { color: rgba(255,255,255,.75); font-size: 13px; margin-top: 8px; }

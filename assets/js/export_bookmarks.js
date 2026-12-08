@@ -28,6 +28,8 @@ const PRES_BASE_SIZE = 14;
 const PRES_MIN_SIZE = 10;
 const MAX_LINES_TITLE = 5; // max lines for title
 const MAX_LINES_PRESENTERS = 3; // max lines for presenters
+const INFO_SIZE = 13;             // day · time · room line
+const MAX_LINES_INFO = 2;
 
 // Rounded rect radius
 const RECT_RADIUS = 12;
@@ -210,12 +212,24 @@ async function generateJPEG(bookmarkedSessions) {
     cursorY += Math.max(leftBox.height, (rightBox ? rightBox.height : 0)) + VERTICAL_GAP_BETWEEN_ROWS;
   }
 
-  // export to jpeg
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-  const link = document.createElement('a');
-  link.href = dataUrl;
-  link.download = 'bookmarks.jpg';
-  link.click();
+  // phones: show the picture with a share button (iPhone: "Save Image" -> Photos); computers: download
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const name = 'my-limmud.jpg';
+    const phone = window.matchMedia('(pointer: coarse)').matches;
+    if (!phone) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return;
+    }
+    showExport(blob, name);
+  }, 'image/jpeg', 0.92);
 
   // utility: draw rounded rectangle and text inside
   function drawSessionBox(ctx, x, y, width, height, box) {
@@ -248,6 +262,17 @@ async function generateJPEG(bookmarkedSessions) {
     for (let i = 0; i < presLines.length; i++) {
       ctx.fillText(presLines[i], innerX, innerY);
       innerY += box.presLineHeight;
+    }
+
+    // day · time · room
+    if (box.infoLines.length) {
+      innerY += 6;
+      ctx.font = `600 ${INFO_SIZE}px Arial`;
+      ctx.fillStyle = filled ? '#ffffff' : '#1556F0';
+      for (let i = 0; i < box.infoLines.length; i++) {
+        ctx.fillText(box.infoLines[i], innerX, innerY);
+        innerY += box.infoLineHeight;
+      }
     }
   }
 }
@@ -331,10 +356,16 @@ function computeBoxSizeForSession(mctx, session, availableRowWidth, forcedWidth 
         }
 
 
+    // day · time · room
+    mctx.font = `600 ${INFO_SIZE}px Arial`;
+    const infoLineHeight = Math.ceil(INFO_SIZE * 1.25);
+    const infoLines = wrapTextLines(mctx, session.info || '', width - 2 * RECT_PADDING_X).slice(0, MAX_LINES_INFO);
+
     // Now compute required height
     const titleHeight = titleLines.length * titleLineHeight;
     const presHeight = presLines.length * presLineHeight;
-    const totalInnerHeight = titleHeight + 6 + presHeight; // 6 px gap
+    const infoHeight = infoLines.length ? 6 + infoLines.length * infoLineHeight : 0;
+    const totalInnerHeight = titleHeight + 6 + presHeight + infoHeight; // 6 px gap
     const boxHeight = totalInnerHeight + 2 * RECT_PADDING_Y;
 
     return {
@@ -346,6 +377,8 @@ function computeBoxSizeForSession(mctx, session, availableRowWidth, forcedWidth 
       presLines,
       titleLineHeight,
       presLineHeight,
+      infoLines,
+      infoLineHeight,
       color: session.color || ''
     };
   }
@@ -368,7 +401,7 @@ function computeBoxSizeForSession(mctx, session, availableRowWidth, forcedWidth 
 // Helper: wrap text into lines limited by maxWidth and return array of lines
 function wrapTextLines(ctx, text, maxWidth, maxLines) {
   if (!text) return [];
-  const words = text.split(/\s+/);
+  const words = text.split(/[ \t\r\n]+/);   // not at no-break spaces
   const lines = [];
   let current = words[0] || '';
   for (let i = 1; i < words.length; i++) {
@@ -403,5 +436,36 @@ function roundRect(ctx, x, y, w, h, r, fill = true, stroke = false, fillColor = 
   }
   if (stroke) {
     ctx.stroke();
+  }
+}
+
+// full-screen picture on phones: share / save button when the phone can share files, else "hold to save"
+function showExport(blob, name) {
+  const file = new File([blob], name, { type: 'image/jpeg' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const url = URL.createObjectURL(blob);
+  const box = document.createElement('div');
+  box.className = 'export-view';
+  box.innerHTML =
+    '<button type="button" class="export-close" aria-label="Закрыть">&times;</button>' +
+    '<div class="export-scroll"><img alt="Мой Лимуд"></div>' +
+    '<div class="export-bar">' +
+      (canShare ? '<button type="button" class="export-share"><i class="fa fa-share-square" aria-hidden="true"></i>&nbsp; Сохранить / поделиться</button>' : '') +
+      '<div class="export-hint">' + (canShare ? 'или нажмите на картинку и удерживайте' : 'Нажмите на картинку и удерживайте, чтобы сохранить') + '</div>' +
+    '</div>';
+  box.querySelector('img').src = url;
+  document.body.appendChild(box);
+  document.body.classList.add('export-open');
+  const close = () => {
+    box.remove();
+    document.body.classList.remove('export-open');
+    URL.revokeObjectURL(url);
+  };
+  box.querySelector('.export-close').addEventListener('click', close);
+  const share = box.querySelector('.export-share');
+  if (share) {
+    share.addEventListener('click', () => {
+      navigator.share({ files: [file], title: 'Мой Лимуд' }).catch(() => {});   // cancelled: stay on the picture
+    });
   }
 }
