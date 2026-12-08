@@ -19,7 +19,7 @@
   var T = {
     ru: {
       register: 'Записаться', another: 'Записать ещё одного человека', waitlist: 'Записаться в лист ожидания',
-      anotherWait: 'Ещё одного - в лист ожидания', full: 'Мест нет', closed: 'Запись закрыта',
+      anotherWait: 'Ещё одного - в лист ожидания', full: 'Мест нет', closed: 'Запись закрыта', desk: 'До начала сессии осталось слишком мало времени. Свободные места ещё есть - записаться можно на стойке HelpDesk.',
       you: 'записан(а)', waitPos: 'лист ожидания, №', cancel: 'Отменить', late: 'Отменить запись теперь можно только на стойке HelpDesk',
       soon: 'Запись откроется %d в %t.', title: 'Запись на сессию', titleWait: 'Запись в лист ожидания',
       waitNote: 'Все места заняты. Вы попадёте в лист ожидания - если кто-то отменит запись или не придёт вовремя, вы сможете участвовать.',
@@ -37,13 +37,13 @@
         overlap: 'Нельзя записаться на две сессии в одно время. Уже есть запись на «%x».',
         category: 'Можно записаться не более чем на %l сессии категории «%c».',
         full: 'К сожалению, мест больше нет.', device: 'С одного телефона можно записать не более %x человек на сессию.',
-        soon: 'Запись ещё не открылась.', closed: 'Запись на эту сессию закрыта.', late: 'Отменить запись теперь можно только на стойке HelpDesk.',
+        soon: 'Запись ещё не открылась.', closed: 'Запись на эту сессию закрыта.', desk: 'До начала сессии осталось слишком мало времени. Свободные места ещё есть - записаться можно на стойке HelpDesk.', late: 'Отменить запись теперь можно только на стойке HelpDesk.',
         desktop: 'Запись - только с мобильного телефона.', contact: 'На один e-mail или телефон можно не более %x записей.', busy: 'Слишком много запросов. Попробуйте через несколько минут.', other: 'Что-то пошло не так. Попробуйте ещё раз или обратитесь на стойку HelpDesk.'
       }
     },
     ukr: {
       register: 'Записатися', another: 'Записати ще одну людину', waitlist: 'Записатися до списку очікування',
-      anotherWait: 'Ще одну - до списку очікування', full: 'Місць немає', closed: 'Запис закрито',
+      anotherWait: 'Ще одну - до списку очікування', full: 'Місць немає', closed: 'Запис закрито', desk: 'До початку сесії залишилося надто мало часу. Вільні місця ще є - записатися можна на стійці HelpDesk.',
       you: 'записано', waitPos: 'список очікування, №', cancel: 'Скасувати', late: 'Скасувати запис тепер можна лише на стійці HelpDesk',
       soon: 'Запис відкриється %d о %t.', title: 'Запис на сесію', titleWait: 'Запис до списку очікування',
       waitNote: 'Усі місця зайняті. Ви потрапите до списку очікування - якщо хтось скасує запис або не прийде вчасно, ви зможете взяти участь.',
@@ -61,13 +61,13 @@
         overlap: 'Не можна записатися на дві сесії одночасно. Вже є запис на «%x».',
         category: 'Можна записатися не більше ніж на %l сесії категорії «%c».',
         full: 'На жаль, місць більше немає.', device: 'З одного телефону можна записати не більше %x людей на сесію.',
-        soon: 'Запис ще не відкрився.', closed: 'Запис на цю сесію закрито.', late: 'Скасувати запис тепер можна лише на стійці HelpDesk.',
+        soon: 'Запис ще не відкрився.', closed: 'Запис на цю сесію закрито.', desk: 'До початку сесії залишилося надто мало часу. Вільні місця ще є - записатися можна на стійці HelpDesk.', late: 'Скасувати запис тепер можна лише на стійці HelpDesk.',
         desktop: 'Запис - лише з мобільного телефону.', contact: 'На один e-mail або телефон можна не більше %x записів.', busy: 'Забагато запитів. Спробуйте за кілька хвилин.', other: 'Щось пішло не так. Спробуйте ще раз або зверніться на стійку HelpDesk.'
       }
     },
     en: {
       register: 'Register', another: 'Register one more person', waitlist: 'Join the waiting list',
-      anotherWait: 'One more - to the waiting list', full: 'No seats left', closed: 'Registration closed',
+      anotherWait: 'One more - to the waiting list', full: 'No seats left', closed: 'Registration closed', desk: 'The session starts too soon to register in the app. There are still free seats - please register at the HelpDesk.',
       you: 'registered', waitPos: 'waiting list, #', cancel: 'Cancel', late: 'Registration can now be cancelled only at the HelpDesk',
       soon: 'Registration opens on %d at %t.', title: 'Registration', titleWait: 'Waiting list',
       waitNote: 'All seats are taken. You will be on the waiting list - if someone cancels or does not arrive in time, you will be able to take part.',
@@ -85,13 +85,13 @@
         overlap: 'You cannot register for two sessions at the same time. Already registered for "%x".',
         category: 'You can register for at most %l sessions of the category "%c".',
         full: 'Sorry, no seats are left.', device: 'One phone can register at most %x people per session.',
-        soon: 'Registration has not opened yet.', closed: 'Registration for this session is closed.', late: 'Registration can now be cancelled only at the HelpDesk.',
+        soon: 'Registration has not opened yet.', closed: 'Registration for this session is closed.', desk: 'The session starts too soon to register in the app. There are still free seats - please register at the HelpDesk.', late: 'Registration can now be cancelled only at the HelpDesk.',
         desktop: 'Registration is from mobile phones only.', contact: 'At most %x registrations per e-mail address or phone number.', busy: 'Too many requests. Please try again in a few minutes.', other: 'Something went wrong. Please try again or come to the HelpDesk.'
       }
     },
     he: {
       register: 'הרשמה', another: 'רישום אדם נוסף', waitlist: 'הרשמה לרשימת ההמתנה',
-      anotherWait: 'אדם נוסף - לרשימת ההמתנה', full: 'אין מקומות', closed: 'ההרשמה סגורה',
+      anotherWait: 'אדם נוסף - לרשימת ההמתנה', full: 'אין מקומות', closed: 'ההרשמה סגורה', desk: 'נותר זמן קצר מדי עד תחילת המפגש. עדיין יש מקומות פנויים - ניתן להירשם בעמדת ה-HelpDesk.',
       you: 'רשום/ה', waitPos: 'רשימת המתנה, מס׳ ', cancel: 'ביטול', late: 'כעת ניתן לבטל את ההרשמה רק בעמדת ה-HelpDesk',
       soon: 'ההרשמה תיפתח ב-%d בשעה %t.', title: 'הרשמה למפגש', titleWait: 'הרשמה לרשימת ההמתנה',
       waitNote: 'כל המקומות תפוסים. תירשמו לרשימת ההמתנה - אם מישהו יבטל או לא יגיע בזמן, תוכלו להשתתף.',
@@ -109,7 +109,7 @@
         overlap: 'אי אפשר להירשם לשני מפגשים באותו זמן. כבר קיימת הרשמה ל"%x".',
         category: 'ניתן להירשם לכל היותר ל-%l מפגשים בקטגוריה "%c".',
         full: 'מצטערים, אין יותר מקומות.', device: 'מטלפון אחד ניתן לרשום עד %x אנשים למפגש.',
-        soon: 'ההרשמה עוד לא נפתחה.', closed: 'ההרשמה למפגש סגורה.', late: 'כעת ניתן לבטל את ההרשמה רק בעמדת ה-HelpDesk.',
+        soon: 'ההרשמה עוד לא נפתחה.', closed: 'ההרשמה למפגש סגורה.', desk: 'נותר זמן קצר מדי עד תחילת המפגש. עדיין יש מקומות פנויים - ניתן להירשם בעמדת ה-HelpDesk.', late: 'כעת ניתן לבטל את ההרשמה רק בעמדת ה-HelpDesk.',
         desktop: 'ההרשמה - מטלפון נייד בלבד.', contact: 'ניתן לבצע עד %x הרשמות לכל כתובת דוא״ל או מספר טלפון.', busy: 'יותר מדי בקשות. נסו שוב בעוד כמה דקות.', other: 'משהו השתבש. נסו שוב או פנו לעמדת ה-HelpDesk.'
       }
     }
@@ -238,7 +238,9 @@
         '</div>';
     });
     var s = st ? st.state : 'unknown';
-    if (s === 'closed') {
+    if (s === 'desk') {
+      html += '<div class="reg-note">' + T.desk + '</div>';
+    } else if (s === 'closed') {
       if (!mine.length) html += '<div class="reg-note">' + T.closed + '</div>';
     } else if (s === 'full') {
       html += '<button type="button" class="reg-go" disabled>' + T.full + '</button>';

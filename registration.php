@@ -61,7 +61,8 @@ function status_reply($data, $sessions, $device, $now, $config, $app)
     $states = array();
     foreach ($sessions as $id => $s) {
         if ($now >= $s['start'] - REG_CANCEL_BEFORE) {
-            $state = 'closed';
+            // last 20 minutes: free seats -> register at the HelpDesk; no seats (or started) -> closed
+            $state = $now < $s['start'] && reg_state($data, $s) === 'open' ? 'desk' : 'closed';
         } elseif ($s['opens'] && $now < $s['opens']) {
             $state = 'soon';
         } else {
@@ -145,7 +146,7 @@ if ($action === 'register') {
         fail($lock, 'soon', date('c', $s['opens']));
     }
     if ($now >= $s['start'] - REG_CANCEL_BEFORE) {
-        fail($lock, 'closed');
+        fail($lock, $now < $s['start'] && reg_state($data, $s) === 'open' ? 'desk' : 'closed');
     }
     $bad = reg_validate_names($first, $last) ?: reg_validate_fields($name, $phone, $email);
     if ($bad) {
