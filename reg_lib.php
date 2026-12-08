@@ -13,7 +13,7 @@
 // waiting-list places count too. The HelpDesk can override every rule.
 
 define('REG_PER_DEVICE', 3);           // people one device may register for the same session
-define('REG_CANCEL_BEFORE', 3600);     // the app can cancel until 1 hour before the start, later only the HelpDesk
+define('REG_CANCEL_BEFORE', 1200);     // the app can register / cancel until 20 minutes before the start, later only the HelpDesk
 define('REG_PER_CONTACT', 6);          // active registrations (all sessions) per e-mail address and per phone number
 define('REG_MAILS_PER_HOUR', 5);       // e-mails to one address per hour (no flooding anyone's mailbox)
 define('REG_WAITLIST_EXTRA', 5);       // form opened while there was room: waiting list at most this much above its size
@@ -462,7 +462,7 @@ function reg_mail_text($kind, $lang, $reg, $s, $pos)
     $when = reg_when($lang, $s['start']);
     $T = array(
         'ru' => array(
-            'confirmed' => array('Запись подтверждена', "Здравствуйте, %name%!\n\nВаша запись на сессию «%title%» (%when%, %room%) принята.\n\nЕсли вы не сможете прийти, пожалуйста, отмените запись в приложении (не позднее чем за час до начала) - ваше место получит следующий в листе ожидания."),
+            'confirmed' => array('Запись подтверждена', "Здравствуйте, %name%!\n\nВаша запись на сессию «%title%» (%when%, %room%) принята.\n\nЕсли вы не сможете прийти, пожалуйста, отмените запись в приложении (не позднее чем за 20 минут до начала) - ваше место получит следующий в листе ожидания."),
             'waiting' => array('Лист ожидания', "Здравствуйте, %name%!\n\nВсе места на сессию «%title%» (%when%, %room%) уже заняты. Вы в листе ожидания, номер %pos%.\n\nЕсли кто-то отменит запись или не придёт вовремя, вы сможете участвовать - мы сообщим, когда для вас освободится место."),
             'promoted' => array('Для вас освободилось место', "Здравствуйте, %name%!\n\nДля вас освободилось место на сессии «%title%» (%when%, %room%). Ваша запись подтверждена.\n\nЕсли вы не сможете прийти, пожалуйста, отмените запись в приложении."),
             'cancelled' => array('Запись отменена', "Здравствуйте, %name%!\n\nВаша запись на сессию «%title%» (%when%) отменена."),
@@ -470,7 +470,7 @@ function reg_mail_text($kind, $lang, $reg, $s, $pos)
             'sign' => 'Лимуд FSU Израиль',   // also the sender name (reg_sender_name)
         ),
         'ukr' => array(
-            'confirmed' => array('Запис підтверджено', "Вітаємо, %name%!\n\nВаш запис на сесію «%title%» (%when%, %room%) прийнято.\n\nЯкщо ви не зможете прийти, будь ласка, скасуйте запис у застосунку (не пізніше ніж за годину до початку) - ваше місце отримає наступний у списку очікування."),
+            'confirmed' => array('Запис підтверджено', "Вітаємо, %name%!\n\nВаш запис на сесію «%title%» (%when%, %room%) прийнято.\n\nЯкщо ви не зможете прийти, будь ласка, скасуйте запис у застосунку (не пізніше ніж за 20 хвилин до початку) - ваше місце отримає наступний у списку очікування."),
             'waiting' => array('Список очікування', "Вітаємо, %name%!\n\nУсі місця на сесію «%title%» (%when%, %room%) вже зайняті. Ви у списку очікування, номер %pos%.\n\nЯкщо хтось скасує запис або не прийде вчасно, ви зможете взяти участь - ми повідомимо, коли для вас звільниться місце."),
             'promoted' => array('Для вас звільнилося місце', "Вітаємо, %name%!\n\nДля вас звільнилося місце на сесії «%title%» (%when%, %room%). Ваш запис підтверджено.\n\nЯкщо ви не зможете прийти, будь ласка, скасуйте запис у застосунку."),
             'cancelled' => array('Запис скасовано', "Вітаємо, %name%!\n\nВаш запис на сесію «%title%» (%when%) скасовано."),
@@ -478,7 +478,7 @@ function reg_mail_text($kind, $lang, $reg, $s, $pos)
             'sign' => 'Limmud FSU',   // also the sender name (reg_sender_name)
         ),
         'en' => array(
-            'confirmed' => array('Registration confirmed', "Hello %name%,\n\nYour registration for \"%title%\" (%when%, %room%) is confirmed.\n\nIf you can't come, please cancel it in the app (at least an hour before the start) - your seat will go to the next person on the waiting list."),
+            'confirmed' => array('Registration confirmed', "Hello %name%,\n\nYour registration for \"%title%\" (%when%, %room%) is confirmed.\n\nIf you can't come, please cancel it in the app (at least 20 minutes before the start) - your seat will go to the next person on the waiting list."),
             'waiting' => array('Waiting list', "Hello %name%,\n\nAll seats for \"%title%\" (%when%, %room%) are taken. You are on the waiting list, number %pos%.\n\nIf someone cancels or doesn't arrive in time, you will be able to take part - we will let you know when a seat becomes free for you."),
             'promoted' => array('A seat is now free for you', "Hello %name%,\n\nA seat at \"%title%\" (%when%, %room%) is now free for you. Your registration is confirmed.\n\nIf you can't come, please cancel it in the app."),
             'cancelled' => array('Registration cancelled', "Hello %name%,\n\nYour registration for \"%title%\" (%when%) has been cancelled."),
@@ -486,7 +486,7 @@ function reg_mail_text($kind, $lang, $reg, $s, $pos)
             'sign' => 'Limmud FSU',   // also the sender name (reg_sender_name)
         ),
         'he' => array(
-            'confirmed' => array('ההרשמה אושרה', "שלום %name%,\n\nההרשמה שלך למפגש \"%title%\" (%when%, %room%) התקבלה.\n\nאם לא תוכלו להגיע, אנא בטלו את ההרשמה באפליקציה (לפחות שעה לפני ההתחלה) - המקום יעבור לבא ברשימת ההמתנה."),
+            'confirmed' => array('ההרשמה אושרה', "שלום %name%,\n\nההרשמה שלך למפגש \"%title%\" (%when%, %room%) התקבלה.\n\nאם לא תוכלו להגיע, אנא בטלו את ההרשמה באפליקציה (לפחות 20 דקות לפני ההתחלה) - המקום יעבור לבא ברשימת ההמתנה."),
             'waiting' => array('רשימת המתנה', "שלום %name%,\n\nכל המקומות במפגש \"%title%\" (%when%, %room%) תפוסים. נרשמתם לרשימת ההמתנה, מספר %pos%.\n\nאם מישהו יבטל או לא יגיע בזמן, תוכלו להשתתף - נודיע לכם כשיתפנה מקום."),
             'promoted' => array('התפנה עבורך מקום', "שלום %name%,\n\nהתפנה עבורך מקום במפגש \"%title%\" (%when%, %room%). ההרשמה שלך אושרה.\n\nאם לא תוכלו להגיע, אנא בטלו את ההרשמה באפליקציה."),
             'cancelled' => array('ההרשמה בוטלה', "שלום %name%,\n\nההרשמה שלך למפגש \"%title%\" (%when%) בוטלה."),

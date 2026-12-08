@@ -320,8 +320,8 @@ if (isset($_GET['msg']) && $_GET['msg'] !== '') {
   <tr><th>Сессия</th><th class="hide-sm">Запись с</th><th class="num">Записаны</th><th class="num">Ожидание</th><th>Сейчас</th></tr>
   <?php foreach ($sessions as $s):
       $c = reg_counts($data, $s['id']);
-      $state = $now >= $s['start'] ? 'closed' : ($s['opens'] && $now < $s['opens'] ? 'soon' : reg_state($data, $s));
-      $label = array('open' => 'есть места', 'waitlist' => 'лист ожидания', 'full' => 'мест нет', 'soon' => 'ещё не открыта', 'closed' => 'началась')[$state];
+      $state = $now >= $s['start'] - REG_CANCEL_BEFORE ? 'closed' : ($s['opens'] && $now < $s['opens'] ? 'soon' : reg_state($data, $s));
+      $label = array('open' => 'есть места', 'waitlist' => 'лист ожидания', 'full' => 'мест нет', 'soon' => 'ещё не открыта', 'closed' => 'закрыта')[$state];
   ?>
   <tr class="<?php echo $s['id'] == $sel ? 'sel' : '' ?>">
     <td><a href="<?php echo h($self . '&session=' . $s['id']) ?>#s"><?php echo h($s['title']) ?></a>

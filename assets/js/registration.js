@@ -1,7 +1,7 @@
 /*
  * Registration in advance for sessions with limited seats (reg-seats / reg-start in the sheet; server: registration.php).
  * Each .reg-block (session details on Программа, and the Сетка session card that copies them) gets:
- *   - phones: the device's own registrations (with "cancel" until 1 hour before the start) and a button:
+ *   - phones: the device's own registrations (with "cancel" until 20 minutes before the start) and a button:
  *     "Записаться" (before the opening it only tells when registration opens), "... в лист ожидания", or "Мест нет";
  *   - computers: nothing more than the "(20 мест, по предварительной записи)" line - registration is from phones only.
  * A device can register up to 3 people per session (e.g. parents). The device is the anonymous id of the usage stats.
