@@ -474,13 +474,13 @@
           const presenters = Array.from(document.querySelectorAll(`#desc2-${id} h5.find-target`))
             .map(el => el.textContent.replace(/\s+/g, ' ').trim())
             .join(', ');
-          // "16:45 - 17:30, четверг, 17 дек." + room -> "четверг, 17 дек. · 16:45 - 17:30 · Голан"
+          // "16:45 - 17:30, четверг, 17 дек." + room -> "четверг, 17 дек. · 16:45 · Голан"
           const lines = document.querySelectorAll(`#desc-${id} > p.compact`);
           const when = lines[0] ? lines[0].textContent.replace(/\s+/g, ' ').trim() : '';
           const cut = when.indexOf(', ');
           const shortDay = { 'понедельник': 'пн', 'вторник': 'вт', 'среда': 'ср', 'четверг': 'чт', 'пятница': 'пт', 'суббота': 'сб', 'воскресенье': 'вс' };
           const day = when.slice(cut + 2).replace(/^[^\s,]+/, w => shortDay[w.toLowerCase()] || w);   // "чт, 17 дек."
-          const parts = cut > 0 ? [day, when.slice(0, cut)] : [when];
+          const parts = cut > 0 ? [day, when.slice(0, cut).split(' - ')[0]] : [when];   // start time only
           const marker = document.querySelector(`#desc-${id} > p.compact .fa-map-marker-alt`);
           if (marker) parts.push(marker.parentNode.textContent.replace(/\s+/g, ' ').trim().replace(/ /g, '\u00a0'));   // a room name is not split over 2 lines
           const info = parts.filter(Boolean).join('  ·  ');

@@ -267,7 +267,7 @@ async function generateJPEG(bookmarkedSessions) {
     // day · time · room
     if (box.infoLines.length) {
       innerY += 6;
-      ctx.font = `600 ${INFO_SIZE}px Arial`;
+      ctx.font = `${INFO_SIZE}px Arial`;
       ctx.fillStyle = filled ? '#ffffff' : '#1556F0';
       for (let i = 0; i < box.infoLines.length; i++) {
         ctx.fillText(box.infoLines[i], innerX, innerY);
@@ -357,7 +357,7 @@ function computeBoxSizeForSession(mctx, session, availableRowWidth, forcedWidth 
 
 
     // day · time · room
-    mctx.font = `600 ${INFO_SIZE}px Arial`;
+    mctx.font = `${INFO_SIZE}px Arial`;
     const infoLineHeight = Math.ceil(INFO_SIZE * 1.25);
     const infoLines = wrapTextLines(mctx, session.info || '', width - 2 * RECT_PADDING_X).slice(0, MAX_LINES_INFO);
 
