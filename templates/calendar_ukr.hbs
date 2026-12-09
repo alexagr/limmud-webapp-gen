@@ -137,7 +137,7 @@
                         {{/if}}
                             <div class="session-details-data">
                             <br>
-                            {{start}}
+                            {{#if is_meal}}<span dir="ltr">{{start}} - {{end}}</span>{{else}}{{start}}{{/if}}
                         {{#if location}}
                             &nbsp;|&nbsp; <span style="white-space: nowrap">{{location}}</span>
                         {{/if}}

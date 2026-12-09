@@ -1332,6 +1332,7 @@ function foldByRooms($sessions, $speakers, $locations, $tracks, $config, $lang) 
             'location2' => $session['location']['name2'],
             'location_id' => $session['location']['id'],
             'is_cancelled' => ($session['location']['name'] == 'Отмена'),
+            'is_meal' => ($session['track']['name'] == 'еда' || mb_stripos($session['title'], 'ярмарка') !== false),
             'speakers_list' => $speakersList,
             'many_speakers_list' => $manySpeakersList,
             'description' => $session['long_abstract'],
