@@ -1303,7 +1303,8 @@ function foldByRooms($sessions, $speakers, $locations, $tracks, $config, $lang) 
         if ($dates[$date]['end_time'] < $end_time) {
             $dates[$date]['end_time'] = $end_time;
         }
-        if (!in_array($start_time, $dates[$date]['session_times'])) {
+        // time labels on the left: not for meals (their start - end is on the card)
+        if ($session['track']['name'] != 'еда' && !in_array($start_time, $dates[$date]['session_times'])) {
             $dates[$date]['session_times'][] = $start_time;
         }
 
