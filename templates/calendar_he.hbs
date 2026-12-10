@@ -100,7 +100,7 @@
                   <div class="time time-label" style="top: calc({{{top}}}px * var(--zy, 1))">{{time}}</div>
                   {{/each}}
                 </div>
-                <div class="rooms" style="height: calc({{{height}}}px * var(--zy, 1));background-image: url('assets/img/timeline{{{timeToPixel}}}.png');background-repeat: repeat;background-position-y: calc({{{grid_shift}}}px * var(--zy, 1));">
+                <div class="rooms" style="height: calc({{{height}}}px * var(--zy, 1));background-image: url('assets/img/timeline{{{timeToPixel}}}.png');background-repeat: repeat;background-position-y: calc({{{grid_shift}}}px * var(--zy, 1) - 2px);">
                   {{#each rooms}}
                   <div class="room" style="width: calc({{{../width}}} * var(--zx, 1));">
                     <div class="room-header" style="height: calc({{{../timeToPixel}}}px * var(--zy, 1));">
