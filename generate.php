@@ -1522,7 +1522,12 @@ function foldBySpeakers($sessions, $speakers, $tracks, $config, $lang)
             }
         }
     }
-    ksort($speakersList);
+    // Russian / Hebrew names first, names written in Latin letters after them (plain ksort puts Latin first)
+    uksort($speakersList, function ($a, $b) {
+        $la = (int)preg_match('/\A[^\p{L}]*\p{Latin}/u', $a);
+        $lb = (int)preg_match('/\A[^\p{L}]*\p{Latin}/u', $b);
+        return $la !== $lb ? $la - $lb : strcmp($a, $b);
+    });
 
     $i = 0;
     foreach ($speakersList as $name => $speaker) {
