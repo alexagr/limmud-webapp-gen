@@ -1368,6 +1368,11 @@ function foldByRooms($sessions, $speakers, $locations, $tracks, $config, $lang) 
         $dates[$date]['height'] = $timeline['height'];
         $dates[$date]['timeToPixel'] = $timeline['timeToPixel'];
         $dates[$date]['timeToPixelOffset'] = $timeline['timeToPixel'] / 2 + 1;
+        // grid lines on the clock: the strong line at :00, the faint one at :30 (the CSS tile is 1 hour = 4 rows,
+        // its line at the tile's bottom) - shift the tile so its bottom falls on the first full hour
+        $startMin = intval(explode(':', $dates[$date]['start_time'])[1]);
+        $dates[$date]['grid_shift'] = convertTimeToPixel($dates[$date]['start_time'], $dates[$date]['start_time'])
+            + (60 - $startMin) % 60 / 15 * $timeline['timeToPixel'] - 4 * $timeline['timeToPixel'];
 
         $prevLocation = '';
         $room = array('sessions' => array(), 'valid' => false);
