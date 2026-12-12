@@ -75,6 +75,7 @@ function get_defaults()
         'schedule_reg_start_column' => 'reg-start',
         'schedule_reg_category_column' => 'reg-category',
         'schedule_reg_limit_column' => 'reg-limit',
+        'schedule_reg_age_column' => 'reg-age',
         'schedule_alt_presenter_summary2_column' => 'alt-presenter-summary-he',
         'presenter_sheet' => 'Presenters',
         'presenter_name_column' => 'name-russian',
@@ -707,6 +708,7 @@ function parse_sheets($client, $config)
                              'category' => $reg_category, 'limit' => $reg_limit);
             }
         }
+        $reg_age = trim(get_cell($header, $row, $config['schedule_reg_age_column'], ''));
         $alt_presenter_summary2 = get_cell($header, $row, $config['schedule_alt_presenter_summary2_column'], '');
 
         if (array_key_exists($name, $session_data)) {
@@ -777,7 +779,7 @@ function parse_sheets($client, $config)
             'track' => array('id' => $track_id, 'name' => $track, 'name2' => $track2), 'speakers' => array(),
             'long_abstract' => $description, 'long_abstract2' => $description2,
             'language' => $language, 'language2' => $language2, 'language_short' => $language_short, 'language_ribbon' => $language_ribbon,
-            'shabbat' => $shabbat, 'language_translate' => $language_translate, 'reg' => $reg, 'reg_live' => $reg_live,
+            'shabbat' => $shabbat, 'language_translate' => $language_translate, 'reg' => $reg, 'reg_live' => $reg_live, 'reg_age' => $reg_age,
             'alt_presenter_summary' => $alt_presenter_summary, 'alt_presenter_summary2' => $alt_presenter_summary2
         );
         foreach($people as $key => $speaker) {
@@ -1063,6 +1065,13 @@ function foldByTime($sessions, $speakers, $tracks, $config, $lang) {
                 'he' => $n . ' משתתפים, לפי סדר ההגעה');
         }
 
+        // age of the participants: its own line above the seats line, "Возраст: 12+"
+        $age_label = array('ru' => '', 'ukr' => '', 'en' => '', 'he' => '');
+        if (!empty($session['reg_age'])) {
+            $a = $session['reg_age'];
+            $age_label = array('ru' => 'Возраст: ' . $a, 'ukr' => 'Вік: ' . $a, 'en' => 'Age: ' . $a, 'he' => 'גיל: ' . $a);
+        }
+
         $minutes = (int)round((strtotime($session['end_time']) - strtotime($session['start_time'])) / 60);
         $duration = array('ru' => '', 'ukr' => '', 'en' => '', 'he' => '');
         if ($minutes >= 90 && (!empty($speakersList) || !empty($session['alt_presenter_summary']))) {
@@ -1093,6 +1102,7 @@ function foldByTime($sessions, $speakers, $tracks, $config, $lang) {
             'reg_seats' => $reg_label['ru'] !== '',
             'reg_live_ru' => $live_label['ru'], 'reg_live_ukr' => $live_label['ukr'], 'reg_live_en' => $live_label['en'], 'reg_live_he' => $live_label['he'],
             'reg_ru' => $reg_label['ru'], 'reg_ukr' => $reg_label['ukr'], 'reg_en' => $reg_label['en'], 'reg_he' => $reg_label['he'],
+            'age_ru' => $age_label['ru'], 'age_ukr' => $age_label['ukr'], 'age_en' => $age_label['en'], 'age_he' => $age_label['he'],
             'duration_ukr' => $duration['ukr'],
             'duration_en' => $duration['en'],
             'duration_he' => $duration['he'],
