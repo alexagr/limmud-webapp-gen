@@ -1393,3 +1393,13 @@ body.export-open { overflow: hidden; }
 .export-share { width: 100%; max-width: 420px; border: 0; border-radius: 24px; padding: 12px 16px; font-size: 16px; font-weight: 700;
   color: #fff; background: var(--brand-gradient, #1556F0); }
 .export-hint { color: rgba(255,255,255,.75); font-size: 13px; margin-top: 8px; }
+
+/* «Поделиться «Моим Лимудом»»: one big button with the text inside (was a small round icon next to the text) */
+#save-bookmarks { margin: 18px 0 10px; }
+#save-bookmarks #save-bookmarks-button {
+  padding: 12px 26px; border-radius: 26px; border: 0;
+  font-size: 16px; font-weight: 600; color: #fff;
+  background: var(--brand-gradient, #1556F0);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+#save-bookmarks #save-bookmarks-button:hover, #save-bookmarks #save-bookmarks-button:focus { color: #fff; filter: brightness(1.08); outline: none; }

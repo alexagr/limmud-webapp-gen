@@ -34,6 +34,16 @@ const MAX_LINES_INFO = 2;
 // Rounded rect radius
 const RECT_RADIUS = 12;
 
+// page language: Hebrew draws the picture right-to-left
+const EXPORT_RTL = (document.documentElement.getAttribute('lang') || '') === 'he';
+const EXPORT_T = EXPORT_RTL ? {
+  header: 'הלימוד שלי', name: 'הלימוד שלי', close: 'סגירה', share: 'שמירה / שיתוף',
+  hint: 'או לחצו לחיצה ארוכה על התמונה', hold: 'לחצו לחיצה ארוכה על התמונה כדי לשמור'
+} : {
+  header: 'Мой ТОП лист', name: 'Мой Лимуд', close: 'Закрыть', share: 'Сохранить / поделиться',
+  hint: 'или нажмите на картинку и удерживайте', hold: 'Нажмите на картинку и удерживайте, чтобы сохранить'
+};
+
 // Theme of the app (e.g. limmud2026.css defines --brand-gradient): dark background, brand stripe and
 // the navbar logo. Without such a theme the original look (blue + bookmarks_logo.png) is kept.
 function exportTheme() {
@@ -48,7 +58,7 @@ function exportTheme() {
     themed: true,
     background: v('--background-color') || '#1b1446',
     // the START page poster (festival name, dates, place) as the banner on top
-    logoSrc: 'assets/img/poster_' + (((navLogo && navLogo.getAttribute('alt')) || document.title || '').match(/\d{4}/) || [''])[0] + '_desktop.png',
+    logoSrc: 'assets/img/poster_' + (((navLogo && navLogo.getAttribute('alt')) || document.title || '').match(/\d{4}/) || [''])[0] + (EXPORT_RTL ? '_he' : '') + '_desktop.png',   // Hebrew page: poster_2026_he_desktop.png
     stripe: ['#654ADC', v('--brand-pink') || '#F324D4', v('--brand-orange') || '#FD7A31'],
     festival: (navLogo && navLogo.getAttribute('alt')) || document.title || '',
     logoWidth: null    // banner: full width, height from the image proportions
@@ -176,9 +186,10 @@ async function generateJPEG(bookmarkedSessions) {
   ctx.font = HEADER_FONT;
   ctx.fillStyle = HEADER_COLOR;
   ctx.textBaseline = 'top';
-  const headerX = PADDING;
+  const headerX = EXPORT_RTL ? CANVAS_WIDTH - PADDING : PADDING;
   const headerY = theme.themed ? bannerHeight + 20 : PADDING + 30; // below the banner / moved down by 30px
-  ctx.fillText('Мой ТОП лист', headerX, headerY);
+  if (EXPORT_RTL) { ctx.direction = 'rtl'; ctx.textAlign = 'right'; }
+  ctx.fillText(EXPORT_T.header, headerX, headerY);
   if (theme.themed && !bannerHeight && theme.festival) {
     // no poster: festival name under the header
     ctx.font = '600 20px "Arial"';
@@ -233,13 +244,16 @@ async function generateJPEG(bookmarkedSessions) {
 
   // utility: draw rounded rectangle and text inside
   function drawSessionBox(ctx, x, y, width, height, box) {
+    if (EXPORT_RTL) x = CANVAS_WIDTH - x - width;   // right-to-left: the first box of a row on the right
     // rounded white rectangle
     // themed: filled with the session-type colour like the programme cards, white text; otherwise white card
     const filled = theme.themed && box.color;
     roundRect(ctx, x, y, width, height, RECT_RADIUS, true, false, filled ? box.color : '#ffffff');
 
     // prepare inner text area
-    const innerX = x + RECT_PADDING_X;
+    const innerX = EXPORT_RTL ? x + width - RECT_PADDING_X : x + RECT_PADDING_X;
+    ctx.direction = EXPORT_RTL ? 'rtl' : 'ltr';
+    ctx.textAlign = EXPORT_RTL ? 'right' : 'left';
     let innerY = y + RECT_PADDING_Y;
 
     // draw title lines
@@ -447,11 +461,11 @@ function showExport(blob, name) {
   const box = document.createElement('div');
   box.className = 'export-view';
   box.innerHTML =
-    '<button type="button" class="export-close" aria-label="Закрыть">&times;</button>' +
-    '<div class="export-scroll"><img alt="Мой Лимуд"></div>' +
+    '<button type="button" class="export-close" aria-label="' + EXPORT_T.close + '">&times;</button>' +
+    '<div class="export-scroll"><img alt="' + EXPORT_T.name + '"></div>' +
     '<div class="export-bar">' +
-      (canShare ? '<button type="button" class="export-share"><i class="fa fa-share-square" aria-hidden="true"></i>&nbsp; Сохранить / поделиться</button>' : '') +
-      '<div class="export-hint">' + (canShare ? 'или нажмите на картинку и удерживайте' : 'Нажмите на картинку и удерживайте, чтобы сохранить') + '</div>' +
+      (canShare ? '<button type="button" class="export-share"><i class="fa fa-share-square" aria-hidden="true"></i>&nbsp; ' + EXPORT_T.share + '</button>' : '') +
+      '<div class="export-hint">' + (canShare ? EXPORT_T.hint : EXPORT_T.hold) + '</div>' +
     '</div>';
   box.querySelector('img').src = url;
   document.body.appendChild(box);
@@ -465,7 +479,7 @@ function showExport(blob, name) {
   const share = box.querySelector('.export-share');
   if (share) {
     share.addEventListener('click', () => {
-      navigator.share({ files: [file], title: 'Мой Лимуд' }).catch(() => {});   // cancelled: stay on the picture
+      navigator.share({ files: [file], title: EXPORT_T.name }).catch(() => {});   // cancelled: stay on the picture
     });
   }
 }
