@@ -122,6 +122,8 @@ function get_defaults()
         'children_name_column' => 'name',
         'children_desc_column' => 'description',
         'children_type_column' => 'type',
+        'children_name2_column' => 'name-he',
+        'children_desc2_column' => 'description-he',
         'event_sheet' => 'Event',
         'event_app_title_column' => 'app-title',
         'event_name_column' => 'event-name',
@@ -1167,7 +1169,7 @@ $calendarWidth = 1060;
 // Returns array('days' => [day, theme, times => [start, end, items => [name, description, type]]]) - shown like Программа.
 function parse_children($client, $config)
 {
-    global $days_ru, $months_ru, $months_short_ru;
+    global $days_ru, $months_ru, $months_short_ru, $days_he, $months_he, $months_short_he;
 
     $service = new Google_Service_Sheets($client);
     try {
@@ -1193,6 +1195,7 @@ function parse_children($client, $config)
     $days = array();
     $slots = array();
     $day = null;
+    $has_he = false;
     foreach ($rows as $row) {
         $date = trim(get_cell($header, $row, $config['children_date_column'], ''));
         $start = trim(get_cell($header, $row, $config['children_start_column'], ''));
@@ -1200,6 +1203,11 @@ function parse_children($client, $config)
         $name = trim(get_cell($header, $row, $config['children_name_column'], ''));
         $desc = trim(get_cell($header, $row, $config['children_desc_column'], ''));
         $type = trim(get_cell($header, $row, $config['children_type_column'], ''));
+        $name2 = trim(get_cell($header, $row, $config['children_name2_column'], ''));
+        $desc2 = trim(get_cell($header, $row, $config['children_desc2_column'], ''));
+        if ($name2 !== '' || $desc2 !== '') {
+            $has_he = true;
+        }
 
         if ($date !== '') {
             $timestamp = strtotime($date);
@@ -1212,12 +1220,17 @@ function parse_children($client, $config)
                     'slug' => $day,
                     'date_ru' => $days_ru[date('w', $timestamp)] . ', ' . date('j', $timestamp) . ' ' . $months_ru[date('n', $timestamp)],
                     'date_short_ru' => $days_ru[date('w', $timestamp)] . ', ' . date('j', $timestamp) . ' ' . $months_short_ru[date('n', $timestamp)],
-                    'theme' => ''
+                    'date_he' => $days_he[date('w', $timestamp)] . ', ' . date('j', $timestamp) . ' ' . $months_he[date('n', $timestamp)],
+                    'date_short_he' => $days_he[date('w', $timestamp)] . ', ' . date('j', $timestamp) . ' ' . $months_short_he[date('n', $timestamp)],
+                    'theme' => '',
+                    'theme2' => ''
                 );
             }
             if ($start === '' && $end === '') {
                 $theme = array_filter(array($text($name), $text($desc)));
                 $days[$day]['theme'] = implode('<br>', $theme);
+                $theme2 = array_filter(array($text($name2), $text($desc2)));
+                $days[$day]['theme2'] = implode('<br>', $theme2);
                 continue;
             }
         }
@@ -1232,7 +1245,10 @@ function parse_children($client, $config)
         $slots[$key]['cells'][$day][] = array(
             'name' => $text($name),
             'description' => $text($desc),
-            'type' => $type
+            'type' => $type,
+            // Hebrew page: Hebrew text, the Russian one where there is no translation
+            'name2' => $text($name2 !== '' ? $name2 : $name),
+            'description2' => $text($name2 !== '' || $desc2 !== '' ? $desc2 : $desc)
         );
     }
     if (empty($days)) {
@@ -1258,7 +1274,7 @@ function parse_children($client, $config)
         return null;
     }
 
-    return array('days' => array_values($days), 'hideDays' => count($days) < 2);
+    return array('days' => array_values($days), 'hideDays' => count($days) < 2, 'has_he' => $has_he);
 }
 
 function timeDiff($startTime, $endTime)
@@ -1813,10 +1829,15 @@ function generate()
         $pages[] = 'map';
     }
 
-    // «Детская программа»: Russian only (no second-language page, no language switch)
+    // «Детская программа»: children.html, and children_he.html when the sheet has Hebrew texts
+    $children_he = !empty($model['children']) && $model['children']['has_he'] && !empty($event['second_language']) && $event['second_language'] == 'he';
     if (!empty($model['children']) && $event['main_language'] == 'ru') {
-        $model['otherpage'] = '';
+        $model['otherpage'] = $children_he ? 'children_he' : '';
+        $model['otherpage2'] = 'children';
         file_put_contents(__DIR__ . '/' . $event['app_name'] . '/children.html',  $handlebars->render('children', $model));
+        if ($children_he) {
+            file_put_contents(__DIR__ . '/' . $event['app_name'] . '/children_he.html',  $handlebars->render('children_he', $model));
+        }
     }
 
     if ($event['main_language'] != 'ru') {
@@ -1844,6 +1865,9 @@ function generate()
     $precache = build_precache_list($event, $pages, $speakers);
     if (!empty($model['children']) && $event['main_language'] == 'ru') {
         $precache[] = 'children.html';
+        if ($children_he) {
+            $precache[] = 'children_he.html';
+        }
     }
     $model['precacheJson'] = json_encode($precache, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     file_put_contents(__DIR__ . '/' . $event['app_name'] . '/sw.js',  $handlebars->render('sw_js', $model));

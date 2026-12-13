@@ -40,6 +40,9 @@ $(function() {
     else if(findMatch(linkUrl, "calendar_he.html")){
         $("#calendarhelink").addClass('active');
     }
+    else if(findMatch(linkUrl, "children_he.html")){
+        $("#childrenhelink").addClass('active');
+    }
     else if(findMatch(linkUrl, "map_he.html")){
         $("#maphelink").addClass('active');
     }

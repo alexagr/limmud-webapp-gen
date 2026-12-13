@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+
+  <meta name="description" content="{{event.name2}}">
+  <meta name="author" content="{{event.organizer_name}}">
+
+  <title>{{event.name2}}</title>
+
+  <!-- Bootstrap core CSS -->
+  <!-- Latest compiled and minified CSS -->
+  {{> fonts}}
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/schedule.css">
+  {{#if event.theme}}<link rel="stylesheet" href="assets/css/themes/{{event.theme}}.css">{{/if}}
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="{{event.icon}}"/>
+
+  {{> analytics}}
+
+  <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+      <![endif]-->
+</head>
+
+<body dir="rtl">
+  <a id="top"></a>
+  {{> navbar_he}}
+
+  <div class="main container children-page" id="session-list">
+    <div class="row">
+      <div class="middle col-sm-12">
+        <h2 class="filter-heading track-heading text-center">
+        <span>
+          תוכנית ילדים
+        </span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="date-list container">
+      <div class="tabs" {{#if children.hideDays}}style="display: none"{{/if}}>
+        <span class="tabs-nav">
+          <a href="#" class="all tabs-nav-link date-button is-active"> כל הימים </a>
+          {{#each children.days}}
+          <a href="#" class="{{slug}} tabs-nav-link date-button"> {{date_short_he}} </a>
+          {{/each}}
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div style="margin: 15px 0 0 5px;" class="col-md-9 col-rtl">
+        <div class="track-list container">
+
+          {{#each children.days}}
+          <div class="{{slug}} day-filter">
+            <div style="padding:0" class="col-md-12">
+              <a class="anchor" id="{{slug}}"></a>
+              <h4 class="text">{{date_he}}</h4>
+              {{#if theme2}}<p class="children-theme">{{{theme2}}}</p>{{/if}}
+            </div>
+            {{#each times}}
+
+            <div class="row time-filter">
+              <div class="eventtime col-xs-2 col-sm-2 col-md-2 col-rtl">
+                <h4>{{start}}</h4>
+              </div>
+
+              <div class="tracks col-xs-10 col-sm-10 col-md-10 col-rtl">
+                {{#each items}}
+                <div class="track-inline">
+                  <div style="padding-right:0px;" class="schedule-container">
+                    <div class="sizeevent event children-event{{#unless color}} no-type{{/unless}}"{{#if color}} style="background-color:{{{color}}}"{{/if}}>
+                      <h4>{{{name2}}}</h4>
+                      {{#if description2}}<p class="children-desc">{{{description2}}}</p>{{/if}}
+                      <h6><span dir="ltr">{{start}}{{#if end}} - {{end}}{{/if}}</span></h6>
+                    </div>
+                  </div>
+                </div>
+                {{/each}}
+              </div>
+            </div>
+            {{/each}}
+          </div>
+          {{/each}}
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {{> footer_he}}
+
+  <a class="scroll" href="#" id="down-button" data-scroll-direction="0">
+    <i class="fa fa-chevron-up" aria-hidden="true"></i>
+  </a>
+  <script src="assets/js/scroll.js" type="text/javascript"></script>
+  <script src="assets/js/day_tab.js" type="text/javascript"></script>
+  <script type="text/javascript">
+    $(document).ready(function() {
+      $('.date-button').click(function(e) {
+        e.preventDefault();
+        var date = $(this).attr('class').split(' ')[0];
+        $(this).addClass('is-active').siblings().removeClass('is-active');
+        $('.day-filter').each(function () {
+          $(this).toggleClass('hide', !(date === 'all' || $(this).hasClass(date)));
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
