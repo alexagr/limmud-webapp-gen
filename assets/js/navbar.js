@@ -19,6 +19,9 @@ $(function() {
     else if(findMatch(linkUrl, "calendar.html")){
         $("#calendarlink").addClass('active');
     }
+    else if(findMatch(linkUrl, "children.html")){
+        $("#childrenlink").addClass('active');
+    }
     else if(findMatch(linkUrl, "map.html")){
         $("#maplink").addClass('active');
     }

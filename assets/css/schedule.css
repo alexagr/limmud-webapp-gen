@@ -3179,3 +3179,22 @@ body.export-open { overflow: hidden; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
 }
 #save-bookmarks #save-bookmarks-button:hover, #save-bookmarks #save-bookmarks-button:focus { color: #fff; filter: brightness(1.08); outline: none; }
+
+/* «Детская программа» (children.html): looks like Программа - day after day, coloured cards */
+.children-page .children-theme {
+  margin: -4px 0 10px;
+  color: var(--muted, #b9b2e6);
+  font-size: 15px;
+}
+.children-page .children-event {
+  cursor: default;
+}
+.children-page .children-event .children-desc {
+  margin: 6px 0 4px;
+  color: rgba(255,255,255,.9);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.children-page .children-event.no-type {
+  background-color: var(--surface, #2a2163);
+}

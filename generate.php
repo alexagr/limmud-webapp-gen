@@ -115,6 +115,13 @@ function get_defaults()
         'location_hotel2_column' => 'hotel-he',
         'location_room2_column' => 'room-he',
         'location_order_column' => 'order',
+        'children_sheet' => 'Children',
+        'children_date_column' => 'date',
+        'children_start_column' => 'start',
+        'children_end_column' => 'end',
+        'children_name_column' => 'name',
+        'children_desc_column' => 'description',
+        'children_type_column' => 'type',
         'event_sheet' => 'Event',
         'event_app_title_column' => 'app-title',
         'event_name_column' => 'event-name',
@@ -1155,6 +1162,105 @@ $timeToPixel = 35; // 15 mins = 35 pixels
 $columnWidth = 185;
 $calendarWidth = 1060;
 
+// «Детская программа» (Russian only): Children sheet, columns date / start / end / name / description.
+// A row with a date and no start/end opens a day; its name (or description) is the day theme.
+// Returns array('days' => [day, theme, times => [start, end, items => [name, description, type]]]) - shown like Программа.
+function parse_children($client, $config)
+{
+    global $days_ru, $months_ru, $months_short_ru;
+
+    $service = new Google_Service_Sheets($client);
+    try {
+        $header = $service->spreadsheets_values->get($config['sheet_id'], $config['children_sheet'] . '!A1:1')->getValues();
+        $rows = $service->spreadsheets_values->get($config['sheet_id'], $config['children_sheet'] . '!A2:Z')->getValues();
+    } catch (Exception $e) {
+        return null;   // no Children sheet: no page
+    }
+    if (empty($header) || empty($rows)) {
+        return null;
+    }
+    $header = $header[0];
+
+    $text = function ($value) {
+        return nl2br(htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8'));
+    };
+    $minutes = function ($time) {
+        $parts = explode(':', trim($time));
+        $m = intval($parts[0]) * 60 + (isset($parts[1]) ? intval($parts[1]) : 0);
+        return $m < 3 * 60 ? $m + 24 * 60 : $m;   // after midnight: at the end of the day
+    };
+
+    $days = array();
+    $slots = array();
+    $day = null;
+    foreach ($rows as $row) {
+        $date = trim(get_cell($header, $row, $config['children_date_column'], ''));
+        $start = trim(get_cell($header, $row, $config['children_start_column'], ''));
+        $end = trim(get_cell($header, $row, $config['children_end_column'], ''));
+        $name = trim(get_cell($header, $row, $config['children_name_column'], ''));
+        $desc = trim(get_cell($header, $row, $config['children_desc_column'], ''));
+        $type = trim(get_cell($header, $row, $config['children_type_column'], ''));
+
+        if ($date !== '') {
+            $timestamp = strtotime($date);
+            if ($timestamp === false) {
+                continue;
+            }
+            $day = date('Y-m-d', $timestamp);
+            if (!isset($days[$day])) {
+                $days[$day] = array(
+                    'slug' => $day,
+                    'date_ru' => $days_ru[date('w', $timestamp)] . ', ' . date('j', $timestamp) . ' ' . $months_ru[date('n', $timestamp)],
+                    'date_short_ru' => $days_ru[date('w', $timestamp)] . ', ' . date('j', $timestamp) . ' ' . $months_short_ru[date('n', $timestamp)],
+                    'theme' => ''
+                );
+            }
+            if ($start === '' && $end === '') {
+                $theme = array_filter(array($text($name), $text($desc)));
+                $days[$day]['theme'] = implode('<br>', $theme);
+                continue;
+            }
+        }
+        if ($day === null || $start === '' || ($name === '' && $desc === '')) {
+            continue;
+        }
+
+        $key = sprintf('%04d-%04d', $minutes($start), $end !== '' ? $minutes($end) : 0);
+        if (!isset($slots[$key])) {
+            $slots[$key] = array('start' => $start, 'end' => $end, 'cells' => array());
+        }
+        $slots[$key]['cells'][$day][] = array(
+            'name' => $text($name),
+            'description' => $text($desc),
+            'type' => $type
+        );
+    }
+    if (empty($days)) {
+        return null;
+    }
+    ksort($days);
+    ksort($slots);
+
+    // Программа-like: day after day, each day a list of time slots with their activities
+    foreach ($slots as $slot) {
+        foreach ($days as $slug => $d) {
+            if (!empty($slot['cells'][$slug])) {
+                $days[$slug]['times'][] = array('start' => $slot['start'], 'end' => $slot['end'], 'items' => $slot['cells'][$slug]);
+            }
+        }
+    }
+    foreach ($days as $slug => $d) {
+        if (empty($d['times'])) {
+            unset($days[$slug]);
+        }
+    }
+    if (empty($days)) {
+        return null;
+    }
+
+    return array('days' => array_values($days), 'hideDays' => count($days) < 2);
+}
+
 function timeDiff($startTime, $endTime)
 {
     $start = intval(explode(':', $startTime)[0]) * 60 + explode(':', $startTime)[1];
@@ -1638,6 +1744,40 @@ function generate()
     $model['speakersList'] = foldBySpeakers($sessions, $speakers, $tracks, $config, 'primary');
     $model['speakersList2'] = foldBySpeakers($sessions, $speakers, $tracks, $config, 'secondary');
 
+    $model['children'] = parse_children($client, $config);
+    if (!empty($model['children'])) {
+        // three card colours only (Tracks sheet colours): «type» мастер-класс / workshop = workshop colour,
+        // еда / food = food colour, anything else = regular (лекция colour)
+        $track_colors = array();
+        foreach ($tracks as $track) {
+            if (!empty($track['color']) && $track['color'] != '#EEE') {
+                $track_colors[mb_strtolower(trim($track['name']))] = $track['color'];
+            }
+        }
+        $kid_colors = array(
+            'regular' => isset($track_colors['лекция']) ? $track_colors['лекция'] : '#4E3BB5',
+            'workshop' => isset($track_colors['мастер-класс']) ? $track_colors['мастер-класс'] : '#D9622A',
+            'food' => isset($track_colors['еда']) ? $track_colors['еда'] : '#7E35A0'
+        );
+        foreach ($model['children']['days'] as $d => $day) {
+            foreach ($day['times'] as $t => $time) {
+                foreach ($time['items'] as $i => $item) {
+                    $type = mb_strtolower($item['type']);
+                    if (in_array($type, array('мастер-класс', 'мастер класс', 'workshop'))) {
+                        $color = $kid_colors['workshop'];
+                    } elseif (in_array($type, array('еда', 'food'))) {
+                        $color = $kid_colors['food'];
+                    } else {
+                        $color = $kid_colors['regular'];
+                    }
+                    $model['children']['days'][$d]['times'][$t]['items'][$i]['color'] = $color;
+                    $model['children']['days'][$d]['times'][$t]['items'][$i]['start'] = $time['start'];
+                    $model['children']['days'][$d]['times'][$t]['items'][$i]['end'] = $time['end'];
+                }
+            }
+        }
+    }
+
     if (count($model['timeList']) < 2) {
         $model['hideTimeList'] = strval(count($model['timeList']));
     } else {
@@ -1673,6 +1813,12 @@ function generate()
         $pages[] = 'map';
     }
 
+    // «Детская программа»: Russian only (no second-language page, no language switch)
+    if (!empty($model['children']) && $event['main_language'] == 'ru') {
+        $model['otherpage'] = '';
+        file_put_contents(__DIR__ . '/' . $event['app_name'] . '/children.html',  $handlebars->render('children', $model));
+    }
+
     if ($event['main_language'] != 'ru') {
         $page_suffix = '_' . $event['main_language'];
     } else {
@@ -1695,7 +1841,11 @@ function generate()
 
     // $model['folderHash'] = folderHash($event['app_name']);
     $model['folderHash'] = date("YmdHis");
-    $model['precacheJson'] = json_encode(build_precache_list($event, $pages, $speakers), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $precache = build_precache_list($event, $pages, $speakers);
+    if (!empty($model['children']) && $event['main_language'] == 'ru') {
+        $precache[] = 'children.html';
+    }
+    $model['precacheJson'] = json_encode($precache, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     file_put_contents(__DIR__ . '/' . $event['app_name'] . '/sw.js',  $handlebars->render('sw_js', $model));
 
     file_put_contents(__DIR__ . '/' . $event['app_name'] . '/.htaccess',  $handlebars->render('htaccess', $model));
