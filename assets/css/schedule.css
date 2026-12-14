@@ -3198,3 +3198,14 @@ body.export-open { overflow: hidden; }
 .children-page .children-event.no-type {
   background-color: var(--surface, #2a2163);
 }
+
+/* «Мадрихи» (children.html): the children programme team, after the programme - round photo, name, short bio */
+.children-page .children-team { margin: 0 0 6px; }
+.children-page .children-team-heading { margin: 0 0 10px; }
+/* photo and name on one row, the bio below them */
+.children-page .children-team-member { margin: 0 0 10px; padding: 14px 16px;
+  background-color: var(--surface, #2a2163); border-radius: 12px; }
+.children-page .children-team-head { display: flex; align-items: center; gap: 16px; margin: 0 0 10px; }
+.children-page .children-team-photo { flex: 0 0 110px; width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+.children-page .children-team-name { margin: 0; font-size: 16px; font-weight: 400; color: #fff; }
+.children-page .children-team-bio { margin: 0; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.88); }

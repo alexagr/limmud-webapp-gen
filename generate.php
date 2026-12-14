@@ -89,6 +89,7 @@ function get_defaults()
         'presenter_session_desc2_column' => 'session-descr-hebrew',
         'presenter_session_comment_column' => 'session-comment-russian',
         'presenter_session_comment2_column' => 'session-comment-hebrew',
+        'presenter_session_meet_helpdesk_column' => 'meet-at-helpdesk',
         'presenter_session_type_column' => 'session-type',
         'presenter_session_language_column' => 'session-language',
         'presenter_session2_name_column' => 'session2-name-russian',
@@ -124,6 +125,12 @@ function get_defaults()
         'children_type_column' => 'type',
         'children_name2_column' => 'name-he',
         'children_desc2_column' => 'description-he',
+        'children_team_sheet' => 'ChildrenTeam',
+        'children_team_name_column' => 'name-russian',
+        'children_team_name2_column' => 'name-hebrew',
+        'children_team_photo_column' => 'photo',
+        'children_team_bio_column' => 'cv-russian',
+        'children_team_bio2_column' => 'cv-hebrew',
         'event_sheet' => 'Event',
         'event_app_title_column' => 'app-title',
         'event_name_column' => 'event-name',
@@ -464,7 +471,10 @@ function parse_sheets($client, $config)
                 $language2 = '';
                 $language_short = '';
             }
-            $session_data[$name] = array('name2' => $name2, 'comment' => $comment, 'comment2' => $comment2, 'description' => $description, 'description2' => $description2, 'language' => $language, 'language2' => $language2, 'language_short' => $language_short, 'id' => $idx);
+            // meet-at-helpdesk (session 1 only): a positive value (1, yes, да, + ...) adds «Встреча у стойки HelpDesk» to the card
+            $meet = mb_strtolower(trim(get_cell($header, $row, $config['presenter_session_meet_helpdesk_column'], '')));
+            $meet_helpdesk = is_numeric($meet) ? ((float)$meet > 0) : ($meet !== '' && !in_array($meet, array('no', 'нет', 'ні', 'false', '-', 'לא')));
+            $session_data[$name] = array('name2' => $name2, 'comment' => $comment, 'comment2' => $comment2, 'description' => $description, 'description2' => $description2, 'language' => $language, 'language2' => $language2, 'language_short' => $language_short, 'id' => $idx, 'meet_helpdesk' => $meet_helpdesk);
         }
 
         $idx++;
@@ -688,7 +698,16 @@ function parse_sheets($client, $config)
         // registration in advance (limited seats): reg-start is local event time, e.g. "2026-12-17 9:00"
         $reg = null;
         $reg_live = 0;   // limited seats without registration (no reg-start): "first come, first served"
-        $reg_seats = (int)trim(get_cell($header, $row, $config['schedule_reg_seats_column'], ''));
+        // reg-seats is normally a number; any other text ("10+10 - дети 8+") is shown on the card as typed, in every language
+        $reg_seats_raw = trim(get_cell($header, $row, $config['schedule_reg_seats_column'], ''));
+        $reg_seats = ctype_digit($reg_seats_raw) ? (int)$reg_seats_raw : 0;
+        if ($reg_seats_raw !== '' && !ctype_digit($reg_seats_raw)) {
+            $reg_live = $reg_seats_raw;
+            if (trim(get_cell($header, $row, $config['schedule_reg_start_column'], '')) !== '') {
+                echo "WARNING: reg-seats of session '" . $name . "' is text ('" . $reg_seats_raw
+                    . "'), so there is no registration (it needs a number) - reg-start is ignored\n";
+            }
+        }
         if ($reg_seats > 0) {
             $reg_start_raw = trim(get_cell($header, $row, $config['schedule_reg_start_column'], ''));
             $reg_start = '';
@@ -727,7 +746,9 @@ function parse_sheets($client, $config)
             $description = $session_data[$name]['description'];
             $description2 = $session_data[$name]['description2'];
             $id = $session_data[$name]['id'];
+            $meet_helpdesk = !empty($session_data[$name]['meet_helpdesk']);
         } else {
+            $meet_helpdesk = false;
             $name2 = '';
             $comment = '';
             $comment2 = '';
@@ -789,7 +810,8 @@ function parse_sheets($client, $config)
             'long_abstract' => $description, 'long_abstract2' => $description2,
             'language' => $language, 'language2' => $language2, 'language_short' => $language_short, 'language_ribbon' => $language_ribbon,
             'shabbat' => $shabbat, 'language_translate' => $language_translate, 'reg' => $reg, 'reg_live' => $reg_live, 'reg_age' => $reg_age,
-            'alt_presenter_summary' => $alt_presenter_summary, 'alt_presenter_summary2' => $alt_presenter_summary2
+            'alt_presenter_summary' => $alt_presenter_summary, 'alt_presenter_summary2' => $alt_presenter_summary2,
+            'meet_helpdesk' => $meet_helpdesk
         );
         foreach($people as $key => $speaker) {
             $session['speakers'][] = array('id' => $speakers_map[$speaker], 'name' => $speaker, 'name2' => $people2[$key], 'name_first_last' => $people_first_last[$key], 'name2_first_last' => $people2_first_last[$key]);
@@ -1060,18 +1082,35 @@ function foldByTime($sessions, $speakers, $tracks, $config, $lang) {
                 'en' => $n . ' ' . ($n == 1 ? 'seat' : 'seats') . ', registration required',
                 'he' => $n . ' מקומות, בהרשמה מראש');
         }
-        // limited seats, no registration: "(20 человек, в порядке живой очереди)"
+        // limited seats, no registration: "(20 мест, в порядке живой очереди)"
         $live_label = array('ru' => '', 'ukr' => '', 'en' => '', 'he' => '');
+        // reg-seats as text ("10+10") is shown as typed, with the same language-dependent words after it:
+        // "10+10 мест, в порядке живой очереди"; the word "мест" only when the text ends with a number
+        // (it agrees with that last number), otherwise just ", в порядке живой очереди"
         if (!empty($session['reg_live'])) {
-            $n = $session['reg_live'];
-            $m10 = $n % 10; $m100 = $n % 100;
-            $few = ($m10 >= 2 && $m10 <= 4 && ($m100 < 12 || $m100 > 14));
-            $one = ($m10 == 1 && $m100 != 11);
+            $shown = $session['reg_live'];
+            $n = null;
+            if (is_int($shown)) {
+                $n = $shown;
+            } elseif (preg_match('/(\d+)$/', $shown, $mm)) {
+                $n = (int)$mm[1];
+            }
+            $people = array('ru' => '', 'ukr' => '', 'en' => '', 'he' => '');
+            if ($n !== null) {
+                $m10 = $n % 10; $m100 = $n % 100;
+                $few = ($m10 >= 2 && $m10 <= 4 && ($m100 < 12 || $m100 > 14));
+                $one = ($m10 == 1 && $m100 != 11);
+                $people = array(
+                    'ru' => ' ' . ($one ? 'место' : ($few ? 'места' : 'мест')),
+                    'ukr' => ' ' . ($one ? 'місце' : ($few ? 'місця' : 'місць')),
+                    'en' => ' ' . ($n == 1 ? 'seat' : 'seats'),
+                    'he' => ' מקומות');
+            }
             $live_label = array(
-                'ru' => $n . ' ' . ($one ? 'человек' : ($few ? 'человека' : 'человек')) . ', в порядке живой очереди',
-                'ukr' => $n . ' ' . ($one ? 'особа' : ($few ? 'особи' : 'осіб')) . ', у порядку живої черги',
-                'en' => $n . ' ' . ($n == 1 ? 'person' : 'people') . ', first come, first served',
-                'he' => $n . ' משתתפים, לפי סדר ההגעה');
+                'ru' => $shown . $people['ru'] . ', в порядке живой очереди',
+                'ukr' => $shown . $people['ukr'] . ', у порядку живої черги',
+                'en' => $shown . $people['en'] . ', first come, first served',
+                'he' => $shown . $people['he'] . ', לפי סדר ההגעה');
         }
 
         // age of the participants: its own line above the seats line, "Возраст: 12+"
@@ -1112,6 +1151,7 @@ function foldByTime($sessions, $speakers, $tracks, $config, $lang) {
             'reg_live_ru' => $live_label['ru'], 'reg_live_ukr' => $live_label['ukr'], 'reg_live_en' => $live_label['en'], 'reg_live_he' => $live_label['he'],
             'reg_ru' => $reg_label['ru'], 'reg_ukr' => $reg_label['ukr'], 'reg_en' => $reg_label['en'], 'reg_he' => $reg_label['he'],
             'age_ru' => $age_label['ru'], 'age_ukr' => $age_label['ukr'], 'age_en' => $age_label['en'], 'age_he' => $age_label['he'],
+            'meet_helpdesk' => !empty($session['meet_helpdesk']),
             'duration_ukr' => $duration['ukr'],
             'duration_en' => $duration['en'],
             'duration_he' => $duration['he'],
@@ -1163,6 +1203,58 @@ function foldByTime($sessions, $speakers, $tracks, $config, $lang) {
 $timeToPixel = 35; // 15 mins = 35 pixels
 $columnWidth = 185;
 $calendarWidth = 1060;
+
+// «Детская программа» team: ChildrenTeam sheet, columns name-russian / name-hebrew / photo / cv-russian / cv-hebrew.
+// Photos are the presenters' photos (speakers/ + speakers/thumbs/, uploaded the same way).
+// Returns a list of array(name, name2, photo, bio, bio2), Hebrew falling back to Russian; empty without the sheet.
+function parse_children_team($client, $config, $app_name)
+{
+    $service = new Google_Service_Sheets($client);
+    try {
+        $header = $service->spreadsheets_values->get($config['sheet_id'], $config['children_team_sheet'] . '!A1:1')->getValues();
+        $rows = $service->spreadsheets_values->get($config['sheet_id'], $config['children_team_sheet'] . '!A2:Z')->getValues();
+    } catch (Exception $e) {
+        return array();   // no ChildrenTeam sheet: no team block
+    }
+    if (empty($header) || empty($rows)) {
+        return array();
+    }
+    $header = $header[0];
+
+    $text = function ($value) {
+        return nl2br(htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8'));
+    };
+    $dir = __DIR__ . '/' . $app_name . '/speakers/';
+    $team = array();
+    foreach ($rows as $row) {
+        $name = trim(get_cell($header, $row, $config['children_team_name_column'], ''));
+        if ($name === '') {
+            continue;
+        }
+        $name2 = trim(get_cell($header, $row, $config['children_team_name2_column'], ''));
+        $bio = trim(get_cell($header, $row, $config['children_team_bio_column'], ''));
+        $bio2 = trim(get_cell($header, $row, $config['children_team_bio2_column'], ''));
+        $photo = trim(get_cell($header, $row, $config['children_team_photo_column'], ''));
+        if ($photo !== '' && strpos($photo, '.') === false) {
+            $photo .= '.jpg';
+        }
+        // the full photo (300px - the 100px thumbnail is blurry in the big circle);
+        // same cache-busting as presenter photos: x.jpg?v=<mtime>
+        if ($photo !== '' && file_exists($dir . $photo)) {
+            $photo .= '?v=' . filemtime($dir . $photo);
+        } elseif ($photo !== '') {
+            echo "WARNING: photo '" . $photo . "' of children team member '" . $name . "' is not in speakers/\n";
+            $photo = '';
+        }
+        $team[] = array(
+            'name' => htmlspecialchars($name, ENT_QUOTES, 'UTF-8'),
+            'name2' => htmlspecialchars($name2 !== '' ? $name2 : $name, ENT_QUOTES, 'UTF-8'),
+            'photo' => $photo,
+            'bio' => $text($bio),
+            'bio2' => $text($bio2 !== '' ? $bio2 : $bio));
+    }
+    return $team;
+}
 
 // «Детская программа» (Russian only): Children sheet, columns date / start / end / name / description.
 // A row with a date and no start/end opens a day; its name (or description) is the day theme.
@@ -1762,6 +1854,7 @@ function generate()
 
     $model['children'] = parse_children($client, $config);
     if (!empty($model['children'])) {
+        $model['children']['team'] = parse_children_team($client, $config, $event['app_name']);
         // three card colours only (Tracks sheet colours): «type» мастер-класс / workshop = workshop colour,
         // еда / food = food colour, anything else = regular (лекция colour)
         $track_colors = array();
@@ -1868,6 +1961,14 @@ function generate()
         if ($children_he) {
             $precache[] = 'children_he.html';
         }
+        // «Мадрихи» photos (full size: big circles)
+        foreach ($model['children']['team'] as $member) {
+            if ($member['photo'] !== '') {
+                $parts = explode('?', $member['photo'], 2);
+                $precache[] = 'speakers/' . rawurlencode($parts[0]) . (isset($parts[1]) ? '?' . $parts[1] : '');
+            }
+        }
+        $precache = array_values(array_unique($precache));
     }
     $model['precacheJson'] = json_encode($precache, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     file_put_contents(__DIR__ . '/' . $event['app_name'] . '/sw.js',  $handlebars->render('sw_js', $model));

@@ -96,6 +96,23 @@
       </div>
     </div>
 
+    {{#if children.team}}
+    <div class="row children-team-row">
+      <div style="margin: 0 0 0 5px;" class="col-md-9 col-rtl"><div class="track-list container"><div style="padding:0" class="col-md-12 children-team">
+        <h4 class="text children-team-heading">מדריכים</h4>
+        {{#each children.team}}
+        <div class="children-team-member">
+          <div class="children-team-head">
+            {{#if photo}}<img class="children-team-photo" onError="this.onerror=null;this.src='assets/img/avatar.png';" src="speakers/{{{photo}}}" alt=""/>{{/if}}
+            <h5 class="children-team-name">{{{name2}}}</h5>
+          </div>
+          <p class="children-team-bio">{{{bio2}}}</p>
+        </div>
+        {{/each}}
+      </div></div></div>
+    </div>
+    {{/if}}
+
   </div>
 
   {{> footer_he}}

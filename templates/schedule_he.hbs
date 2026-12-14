@@ -205,6 +205,9 @@
                       {{#if reg_seats}}
                       <div class="reg-block" data-session="{{session_id}}"><p class="compact reg-info"><i class="fa fa-user-check" aria-hidden="true"></i>&nbsp;{{reg_he}}</p><div class="reg-actions"></div></div>
                       {{/if}}
+                      {{#if meet_helpdesk}}
+                      <p class="compact reg-info"><i class="fa fa-map-signs" aria-hidden="true"></i>&nbsp;מפגש בעמדת ה-HelpDesk</p>
+                      {{/if}}
                       <hr class="clear-both">
                       {{#if description2}}
                         {{#each description2}}
