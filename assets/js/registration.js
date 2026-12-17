@@ -170,6 +170,31 @@
   function setState(st) {
     state = st;
     try { localStorage.setItem('reg-state', JSON.stringify(st)); } catch (e) {}
+    scheduleNextChange();
+  }
+
+  // the state of a session changes by itself at fixed times: registration opens (reg-start), and 20 minutes before
+  // the start it becomes "HelpDesk" / closed. A page left open asks the server again right after the next such time,
+  // so the button works at 15:00 without a reload. A few random seconds later, so that not all phones ask at once.
+  var nextTimer = null;
+  function scheduleNextChange() {
+    if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+    if (!state || !state.sessions) return;
+    var now = Date.now(), next = Infinity;
+    Object.keys(state.sessions).forEach(function (sid) {
+      var s = state.sessions[sid];
+      [s.opens, s.cancelUntil, s.start].forEach(function (iso) {
+        var t = iso ? Date.parse(iso) : NaN;
+        if (t > now && t < next) next = t;
+      });
+      // the server still says "not open yet" although the phone's clock is past the opening (clock ahead): ask again soon
+      if (s.state === 'soon' && s.opens && Date.parse(s.opens) <= now) next = Math.min(next, now + 10000);
+    });
+    if (next === Infinity || next - now > 24 * 3600 * 1000) return;   // far away: the next page load / return to the app will do
+    nextTimer = setTimeout(function () {
+      nextTimer = null;
+      refresh();
+    }, next - now + 1000 + Math.floor(Math.random() * 8000));
   }
   function cachedState() {
     try { return JSON.parse(get('reg-state') || 'null'); } catch (e) { return null; }
@@ -296,6 +321,14 @@
     var st = state && state.sessions[sid];
     if (!navigator.onLine || !state) { message('', T.offline); refresh(); return; }
     if (st && st.state === 'soon') {
+      // the opening time has passed but the page still has the old state (e.g. the timer was late on a sleeping phone):
+      // ask the server first, then open the form if registration is open now
+      if (st.opens && Date.parse(st.opens) <= Date.now() && !openForm.retried) {
+        openForm.retried = true;
+        refresh().then(function () { openForm(sid); openForm.retried = false; });
+        return;
+      }
+      openForm.retried = false;
       var f = fmt(st.opens);
       message(sessionTitle(sid), T.soon.replace('%d', B(f.d)).replace('%t', B(f.t)));
       return;
