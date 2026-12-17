@@ -65,15 +65,13 @@
       if (days[i].offsetParent === null) continue;            // no sessions left there («Мой Лимуд», search)
       if (first < 0) first = i;
       var h = days[i].querySelector('h4.text');
-      if (h && h.getBoundingClientRect().top <= bottom + 4) current = i;
+      if (h && h.getBoundingClientRect().top <= bottom + 10) current = i;   // a tap lands it 4px below the bar
       else break;
     }
     if (current < 0) current = first;
-    // after a tap: the tapped day stays selected while the page scrolls to it
+    // after a tap: the tapped day stays selected while the page scrolls to it (released when the scroll stops)
     if (target >= 0) {
-      var th = days[target].querySelector('h4.text');
-      var arrived = th && Math.abs(th.getBoundingClientRect().top - bottom - 4) < 3;
-      if (arrived || Date.now() > targetUntil) target = -1;
+      if (Date.now() > targetUntil) target = -1;
       else current = target;
     }
     Array.prototype.forEach.call(row.children, function (b) {
@@ -102,7 +100,14 @@
     ticking = true;
     window.requestAnimationFrame(function () { ticking = false; update(); });
   }
-  window.addEventListener('scroll', later, {passive: true});
+  // a tapped day is held until the scrolling stops (no scroll event for 150 ms), then the scroll position decides
+  var stopTimer = null;
+  window.addEventListener('scroll', function () {
+    later();
+    if (target < 0) return;
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(function () { target = -1; update(); }, 150);
+  }, {passive: true});
   window.addEventListener('resize', later);
   // day buttons, «Мой Лимуд», search, cards opening
   document.addEventListener('click', function () { setTimeout(update, 50); });
