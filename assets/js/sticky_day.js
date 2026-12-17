@@ -44,6 +44,12 @@
     return !all || all.classList.contains('is-active');
   }
 
+  var target = -1, targetUntil = 0;                          // the tapped day, while scrolling to it
+  // the user scrolls by hand: follow the scroll again
+  ['touchstart', 'wheel'].forEach(function (ev) {
+    window.addEventListener(ev, function () { target = -1; }, {passive: true});
+  });
+
   function update() {
     var show = allDays() && window.scrollY > 0 && bar.getBoundingClientRect().top <= navBottom() + 1;
     if (show !== bar.classList.contains('has-days')) {
@@ -63,6 +69,13 @@
       else break;
     }
     if (current < 0) current = first;
+    // after a tap: the tapped day stays selected while the page scrolls to it
+    if (target >= 0) {
+      var th = days[target].querySelector('h4.text');
+      var arrived = th && Math.abs(th.getBoundingClientRect().top - bottom - 4) < 3;
+      if (arrived || Date.now() > targetUntil) target = -1;
+      else current = target;
+    }
     Array.prototype.forEach.call(row.children, function (b) {
       var i = +b.getAttribute('data-i');
       b.classList.toggle('is-active', i === current);
@@ -77,6 +90,9 @@
     var d = days[+b.getAttribute('data-i')];
     var h = d && d.querySelector('h4.text');
     if (!h || d.offsetParent === null) return;
+    target = +b.getAttribute('data-i');
+    targetUntil = Date.now() + 2000;                         // in case the scroll never quite arrives
+    update();                                                // selected at once, not when the scroll ends
     window.scrollTo({top: window.scrollY + h.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 4, behavior: 'smooth'});
   });
 
