@@ -23,7 +23,7 @@
       you: 'записан(а)', waitPos: 'лист ожидания, №', cancel: 'Отменить', late: 'Отменить запись теперь можно только на стойке HelpDesk',
       soon: 'Запись откроется %d в %t.', title: 'Запись на сессию', titleWait: 'Запись в лист ожидания',
       waitNote: 'Все места заняты. Вы попадёте в лист ожидания - если кто-то отменит запись или не придёт вовремя, вы сможете участвовать.',
-      firstName: 'Имя', lastName: 'Фамилия', phone: 'Телефон', email: 'E-mail', send: 'Записаться', close: 'Закрыть',
+      firstName: 'Имя', lastName: 'Фамилия', phone: 'Телефон', email: 'E-mail (не обязательно)', send: 'Записаться', close: 'Закрыть',
       okConfirmed: 'Ваша запись принята!', linked: 'Вы уже записаны - теперь запись видна и здесь.', okWaiting: 'Вы в листе ожидания, №%n.', gone: 'Пока вы заполняли форму, свободные места закончились.',
       okWaitingMore: 'Если кто-то отменит запись или не придёт вовремя, вы сможете участвовать. Мы сообщим, когда для вас освободится место.',
       mailSent: 'Подтверждение отправлено на %e.',
@@ -47,7 +47,7 @@
       you: 'записано', waitPos: 'список очікування, №', cancel: 'Скасувати', late: 'Скасувати запис тепер можна лише на стійці HelpDesk',
       soon: 'Запис відкриється %d о %t.', title: 'Запис на сесію', titleWait: 'Запис до списку очікування',
       waitNote: 'Усі місця зайняті. Ви потрапите до списку очікування - якщо хтось скасує запис або не прийде вчасно, ви зможете взяти участь.',
-      firstName: "Ім'я", lastName: 'Прізвище', phone: 'Телефон', email: 'E-mail', send: 'Записатися', close: 'Закрити',
+      firstName: "Ім'я", lastName: 'Прізвище', phone: 'Телефон', email: 'E-mail (не обовʼязково)', send: 'Записатися', close: 'Закрити',
       okConfirmed: 'Ваш запис прийнято!', linked: 'Ви вже записані - тепер запис видно і тут.', okWaiting: 'Ви у списку очікування, №%n.', gone: 'Поки ви заповнювали форму, вільні місця закінчилися.',
       okWaitingMore: 'Якщо хтось скасує запис або не прийде вчасно, ви зможете взяти участь. Ми повідомимо, коли для вас звільниться місце.',
       mailSent: 'Підтвердження надіслано на %e.',
@@ -71,7 +71,7 @@
       you: 'registered', waitPos: 'waiting list, #', cancel: 'Cancel', late: 'Registration can now be cancelled only at the HelpDesk',
       soon: 'Registration opens on %d at %t.', title: 'Registration', titleWait: 'Waiting list',
       waitNote: 'All seats are taken. You will be on the waiting list - if someone cancels or does not arrive in time, you will be able to take part.',
-      firstName: 'First name', lastName: 'Last name', phone: 'Phone', email: 'E-mail', send: 'Register', close: 'Close',
+      firstName: 'First name', lastName: 'Last name', phone: 'Phone', email: 'E-mail (optional)', send: 'Register', close: 'Close',
       okConfirmed: 'You are registered!', linked: 'You are already registered - it is now shown here too.', okWaiting: 'You are on the waiting list, #%n.', gone: 'While you were filling in the form, the last seats were taken.',
       okWaitingMore: 'If someone cancels or does not arrive in time, you will be able to take part. We will let you know when a seat is free for you.',
       mailSent: 'A confirmation was sent to %e.',
@@ -95,7 +95,7 @@
       you: 'רשום/ה', waitPos: 'רשימת המתנה, מס׳ ', cancel: 'ביטול', late: 'כעת ניתן לבטל את ההרשמה רק בעמדת ה-HelpDesk',
       soon: 'ההרשמה תיפתח ב-%d בשעה %t.', title: 'הרשמה למפגש', titleWait: 'הרשמה לרשימת ההמתנה',
       waitNote: 'כל המקומות תפוסים. תירשמו לרשימת ההמתנה - אם מישהו יבטל או לא יגיע בזמן, תוכלו להשתתף.',
-      firstName: 'שם פרטי', lastName: 'שם משפחה', phone: 'טלפון', email: 'דוא״ל', send: 'הרשמה', close: 'סגירה',
+      firstName: 'שם פרטי', lastName: 'שם משפחה', phone: 'טלפון', email: 'דוא״ל (לא חובה)', send: 'הרשמה', close: 'סגירה',
       okConfirmed: 'ההרשמה התקבלה!', linked: 'אתם כבר רשומים - ההרשמה מוצגת עכשיו גם כאן.', okWaiting: 'נרשמתם לרשימת ההמתנה, מס׳ %n.', gone: 'בזמן שמילאתם את הטופס, המקומות הפנויים נגמרו.',
       okWaitingMore: 'אם מישהו יבטל או לא יגיע בזמן, תוכלו להשתתף. נודיע לכם כשיתפנה מקום.',
       mailSent: 'אישור נשלח אל %e.',
@@ -329,7 +329,8 @@
       if (v.first.length < 1) { errBox.textContent = T.err.invalid_first; F('first').focus(); return; }
       if (v.last.length < 1) { errBox.textContent = T.err.invalid_last; F('last').focus(); return; }
       if (v.phone.replace(/\D/g, '').length < 9) { errBox.textContent = T.err.invalid_phone; F('phone').focus(); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { errBox.textContent = T.err.invalid_email; F('email').focus(); return; }
+      // e-mail is optional: checked only when given (without it there is no confirmation / reminder e-mail)
+      if (v.email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { errBox.textContent = T.err.invalid_email; F('email').focus(); return; }
       btn.disabled = true;
       call({action: 'register', session: Number(sid), first: v.first, last: v.last, phone: v.phone, email: v.email, lang: LANG, formOpen: !wait}).then(function (r) {
         if (r.state && r.state.ok) { setState(r.state); renderAll(); }
@@ -340,7 +341,7 @@
         }
         set('reg-used', '1');
         set('reg-contact', JSON.stringify(first ? v : {first: saved.first || '', last: saved.last || '', phone: v.phone, email: v.email}));
-        var mail = '<p class="reg-dialog-mail">' + esc(T.mailSent.replace('%e', v.email)) + '</p>';
+        var mail = v.email ? '<p class="reg-dialog-mail">' + esc(T.mailSent.replace('%e', v.email)) + '</p>' : '';
         if (r.linked) {   // already registered (e.g. from the website): now shown in this app too
           message(sessionTitle(sid), '<p class="reg-ok' + (r.status === 'waiting' ? ' is-waiting' : '') + '"><i class="fa ' +
                   (r.status === 'waiting' ? 'fa-hourglass-half' : 'fa-check-circle') + '"></i> ' + T.linked + '</p>' +

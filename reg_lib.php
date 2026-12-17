@@ -626,7 +626,8 @@ function reg_validate_fields($name, $phone, $email)
     if ($digits < 9 || $digits > 15 || preg_match('/[^\d\s+\-().]/', $phone)) {
         return 'phone';
     }
-    if (strlen($email) > 120 || !reg_valid_email(trim($email))) {
+    // e-mail is optional (no e-mail: no confirmation / reminders); checked only when given
+    if (trim($email) !== '' && (strlen($email) > 120 || !reg_valid_email(trim($email)))) {
         return 'email';
     }
     return null;
